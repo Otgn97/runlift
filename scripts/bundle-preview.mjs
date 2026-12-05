@@ -9,6 +9,7 @@ const moduleOrder = [
   'src/lib/analytics.js',
   'src/lib/storage.js',
   'src/modules/exercises.js',
+  'src/lib/coach.js',
   'src/app.js'
 ];
 
