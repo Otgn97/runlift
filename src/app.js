@@ -23,6 +23,7 @@ import {
 import {
   EXERCISES,
   EXERCISE_CATEGORIES,
+  matchesExerciseCategory,
   getExerciseById,
   getExerciseYoutubeUrl,
   extractYoutubeEmbedUrl,
@@ -850,7 +851,7 @@ function renderStrengthTab() {
 
         <div class="row" style="margin-top:14px;">
           <select id="add-wk-ex-select" class="select" style="flex:1;">
-            ${EXERCISES.map((e) => `<option value="${e.id}">${esc(e.name)} (${e.category})</option>`).join('')}
+            ${renderExerciseOptions()}
           </select>
           <button class="btn" data-action="add-wk-ex">+ Ejercicio</button>
         </div>
@@ -895,7 +896,7 @@ function renderStrengthTab() {
           <div class="field full">
             <label for="rt-add-ex">Añadir ejercicio</label>
             <select id="rt-add-ex" class="select">
-              ${EXERCISES.map((e) => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}
+              ${renderExerciseOptions()}
             </select>
           </div>
           <div class="field">
@@ -1058,10 +1059,22 @@ function renderRunningTab() {
   `;
 }
 
+/** <option> list for exercise pickers, grouped by muscle group. */
+function renderExerciseOptions() {
+  return EXERCISE_CATEGORIES.filter((c) => c !== 'Todos' && c !== 'Corredores')
+    .map(
+      (cat) =>
+        `<optgroup label="${esc(cat)}">${EXERCISES.filter((e) => e.category === cat)
+          .map((e) => `<option value="${e.id}">${esc(e.name)}</option>`)
+          .join('')}</optgroup>`
+    )
+    .join('');
+}
+
 function renderExercisesTab() {
   const q = ui.exSearch.trim().toLowerCase();
   const filtered = EXERCISES.filter((ex) => {
-    const catOk = ui.exCategory === 'Todos' || ex.category === ui.exCategory;
+    const catOk = matchesExerciseCategory(ex, ui.exCategory);
     const textOk =
       !q ||
       ex.name.toLowerCase().includes(q) ||
@@ -1383,8 +1396,32 @@ function renderPlanModal() {
   `;
 }
 
+let exerciseVideoObserver = null;
+
+function startExerciseVideo(vid) {
+  const rate = Number(vid.dataset.playbackRate) || 1;
+  vid.playbackRate = rate;
+  const p = vid.play();
+  if (p && typeof p.catch === 'function') p.catch(() => {});
+}
+
 function syncExerciseVideos(root) {
   const videos = root.querySelectorAll('video.exercise-video');
+  if (exerciseVideoObserver) exerciseVideoObserver.disconnect();
+  exerciseVideoObserver =
+    typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              const vid = entry.target;
+              if (entry.isIntersecting) startExerciseVideo(vid);
+              else if (!vid.paused) vid.pause();
+            });
+          },
+          { rootMargin: '120px 0px', threshold: 0.15 }
+        )
+      : null;
+
   videos.forEach((vid) => {
     vid.muted = true;
     vid.defaultMuted = true;
@@ -1398,8 +1435,8 @@ function syncExerciseVideos(root) {
       },
       { once: true }
     );
-    const p = vid.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
+    if (exerciseVideoObserver) exerciseVideoObserver.observe(vid);
+    else startExerciseVideo(vid);
   });
 }
 

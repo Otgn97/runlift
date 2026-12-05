@@ -12,3 +12,8 @@
 5. [x] **Pruebas, empaquetado de preview y verificación final**
    - `node --test tests/*.test.mjs` (5/5 pass, 0 fallos)
    - `node scripts/bundle-preview.mjs` → artefacto interactivo `runlift.html`
+6. [x] **Catálogo ampliado + vídeos locales**
+   - 57 ejercicios: Empuje (10), Tracción (10), Piernas y glúteo (20), Brazos (15), Core (2); filtro «Corredores».
+   - Fotos inicio/final para todos (free-exercise-db) y vídeos MP4 locales vía `node scripts/fetch-exercise-videos.mjs`.
+   - Vídeos con carga diferida (IntersectionObserver) y respaldo de fotos si no hay vídeo.
+   - Coach: metadatos de sobrecarga para todos los ejercicios, más rotación de accesorios y enfoque «Brazos».

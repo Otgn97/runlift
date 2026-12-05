@@ -47,6 +47,12 @@ export const COACH_FOCUS_OPTIONS = [
     desc: 'Estímulo global eficiente de pierna, torso y core.'
   },
   {
+    id: 'arms',
+    label: 'Brazos (Bíceps, Tríceps y Antebrazo)',
+    shortLabel: 'Brazos',
+    desc: 'Curls, extensiones de tríceps y agarre con volumen equilibrado.'
+  },
+  {
     id: 'runner',
     label: 'Fuerza Específica Corredor',
     shortLabel: 'Fuerza Corredor',
@@ -275,6 +281,97 @@ export const COACH_EX_META = {
     swaps: ['plank']
   }
 };
+
+/**
+ * Compact metadata factory for the extended catalog.
+ * type: 'heavy' (big compound), 'compound', 'iso' (isolation) or 'high' (high-rep / activation).
+ */
+const COACH_TYPE_DEFAULTS = {
+  heavy: {
+    isCompound: true,
+    repRanges: { hypertrophy: [6, 10], strength: [4, 6], runner_strength: [5, 8] },
+    restSec: { hypertrophy: 120, strength: 180, runner_strength: 120 }
+  },
+  compound: {
+    isCompound: true,
+    repRanges: { hypertrophy: [8, 12], strength: [6, 8], runner_strength: [6, 10] },
+    restSec: { hypertrophy: 90, strength: 120, runner_strength: 90 }
+  },
+  iso: {
+    isCompound: false,
+    repRanges: { hypertrophy: [10, 15], strength: [8, 12], runner_strength: [10, 12] },
+    restSec: { hypertrophy: 60, strength: 75, runner_strength: 60 }
+  },
+  high: {
+    isCompound: false,
+    repRanges: { hypertrophy: [12, 20], strength: [10, 15], runner_strength: [12, 20] },
+    restSec: { hypertrophy: 45, strength: 60, runner_strength: 45 }
+  }
+};
+
+function coachMeta(zone, pattern, type, { minimal = false, kg = 0, inc = 2.5, bw = false, swaps = [] } = {}) {
+  const base = COACH_TYPE_DEFAULTS[type] || COACH_TYPE_DEFAULTS.compound;
+  return {
+    zone,
+    pattern,
+    isCompound: base.isCompound,
+    ...(bw ? { isBodyweight: true } : {}),
+    minimalFriendly: minimal,
+    defaultWeightKg: bw ? 0 : kg,
+    incrementKg: inc,
+    repRanges: base.repRanges,
+    restSec: base.restSec,
+    swaps
+  };
+}
+
+Object.assign(COACH_EX_META, {
+  // Empuje
+  'incline-bench-press': coachMeta('push', 'horiz_push', 'heavy', { kg: 40, swaps: ['incline-dumbbell-press', 'bench-press', 'push-up'] }),
+  'incline-dumbbell-press': coachMeta('push', 'horiz_push', 'compound', { minimal: true, kg: 16, inc: 2, swaps: ['incline-bench-press', 'bench-press', 'push-up'] }),
+  'chest-dips': coachMeta('push', 'horiz_push', 'compound', { bw: true, swaps: ['push-up', 'bench-press', 'bench-dips'] }),
+  'dumbbell-fly': coachMeta('push', 'chest_iso', 'iso', { minimal: true, kg: 10, inc: 2, swaps: ['cable-crossover', 'push-up'] }),
+  'cable-crossover': coachMeta('push', 'chest_iso', 'iso', { kg: 10, swaps: ['dumbbell-fly', 'push-up'] }),
+  'seated-dumbbell-press': coachMeta('push', 'vert_push', 'compound', { minimal: true, kg: 14, inc: 2, swaps: ['overhead-press', 'lateral-raise'] }),
+  'lateral-raise': coachMeta('push', 'shoulder_iso', 'iso', { minimal: true, kg: 6, inc: 1, swaps: ['seated-dumbbell-press', 'face-pull'] }),
+  // Tracción
+  'chin-up': coachMeta('pull', 'vert_pull', 'heavy', { minimal: true, bw: true, swaps: ['pull-up', 'lat-pulldown', 'inverted-row'] }),
+  'lat-pulldown': coachMeta('pull', 'vert_pull', 'compound', { kg: 45, swaps: ['pull-up', 'chin-up', 'straight-arm-pulldown'] }),
+  'dumbbell-row': coachMeta('pull', 'horiz_pull', 'compound', { minimal: true, kg: 18, inc: 2, swaps: ['barbell-row', 'seated-cable-row', 'inverted-row'] }),
+  'seated-cable-row': coachMeta('pull', 'horiz_pull', 'compound', { kg: 45, swaps: ['barbell-row', 'dumbbell-row', 't-bar-row'] }),
+  't-bar-row': coachMeta('pull', 'horiz_pull', 'heavy', { kg: 30, swaps: ['barbell-row', 'seated-cable-row', 'dumbbell-row'] }),
+  'inverted-row': coachMeta('pull', 'horiz_pull', 'compound', { minimal: true, bw: true, swaps: ['dumbbell-row', 'barbell-row', 'face-pull'] }),
+  'straight-arm-pulldown': coachMeta('pull', 'lat_iso', 'iso', { kg: 20, swaps: ['lat-pulldown', 'face-pull'] }),
+  // Piernas y glúteo
+  'front-squat': coachMeta('lower', 'quad', 'heavy', { kg: 40, swaps: ['squat', 'goblet-squat', 'hack-squat'] }),
+  'goblet-squat': coachMeta('lower', 'quad', 'compound', { minimal: true, kg: 20, inc: 2, swaps: ['squat', 'sumo-squat', 'bulgarian-split-squat'] }),
+  'leg-press': coachMeta('lower', 'quad', 'compound', { kg: 100, inc: 5, swaps: ['hack-squat', 'squat', 'goblet-squat'] }),
+  'hack-squat': coachMeta('lower', 'quad', 'compound', { kg: 60, inc: 5, swaps: ['leg-press', 'front-squat', 'squat'] }),
+  'leg-extension': coachMeta('lower', 'quad_iso', 'iso', { kg: 30, swaps: ['goblet-squat', 'lunge'] }),
+  'lying-leg-curl': coachMeta('lower', 'ham_iso', 'iso', { kg: 25, swaps: ['seated-leg-curl', 'rdl'] }),
+  'seated-leg-curl': coachMeta('lower', 'ham_iso', 'iso', { kg: 30, swaps: ['lying-leg-curl', 'rdl'] }),
+  'sumo-squat': coachMeta('lower', 'quad', 'compound', { minimal: true, kg: 20, inc: 2, swaps: ['goblet-squat', 'hip-thrust'] }),
+  'jump-step-up': coachMeta('lower', 'unilateral', 'compound', { minimal: true, bw: true, swaps: ['bulgarian-split-squat', 'lunge'] }),
+  'band-hip-abduction': coachMeta('lower', 'glute_med', 'high', { minimal: true, bw: true, swaps: ['glute-kickback', 'hip-thrust'] }),
+  'glute-kickback': coachMeta('lower', 'glute', 'high', { minimal: true, bw: true, swaps: ['hip-thrust', 'band-hip-abduction'] }),
+  'single-leg-calf-raise': coachMeta('lower', 'calves', 'iso', { minimal: true, kg: 10, inc: 2, swaps: ['calf-raise'] }),
+  'back-extension': coachMeta('lower', 'hinge', 'iso', { bw: true, swaps: ['rdl', 'hip-thrust'] }),
+  // Brazos (bíceps/antebrazo cuentan como tracción; tríceps como empuje)
+  'barbell-curl': coachMeta('pull', 'arms', 'iso', { kg: 20, swaps: ['ez-bar-curl', 'bicep-curl'] }),
+  'ez-bar-curl': coachMeta('pull', 'arms', 'iso', { kg: 20, swaps: ['barbell-curl', 'bicep-curl'] }),
+  'hammer-curl': coachMeta('pull', 'arms', 'iso', { minimal: true, kg: 10, inc: 2, swaps: ['bicep-curl', 'concentration-curl'] }),
+  'incline-curl': coachMeta('pull', 'arms', 'iso', { minimal: true, kg: 8, inc: 2, swaps: ['bicep-curl', 'concentration-curl'] }),
+  'concentration-curl': coachMeta('pull', 'arms', 'iso', { minimal: true, kg: 8, inc: 2, swaps: ['incline-curl', 'hammer-curl'] }),
+  'preacher-curl': coachMeta('pull', 'arms', 'iso', { kg: 20, swaps: ['concentration-curl', 'cable-curl'] }),
+  'cable-curl': coachMeta('pull', 'arms', 'iso', { kg: 10, swaps: ['bicep-curl', 'preacher-curl'] }),
+  'wrist-curl': coachMeta('pull', 'forearm', 'high', { minimal: true, kg: 8, inc: 1, swaps: ['hammer-curl'] }),
+  'triceps-pushdown': coachMeta('push', 'triceps', 'iso', { kg: 20, swaps: ['overhead-triceps-extension', 'dumbbell-kickback'] }),
+  'overhead-triceps-extension': coachMeta('push', 'triceps', 'iso', { kg: 15, swaps: ['skull-crusher', 'triceps-pushdown'] }),
+  'skull-crusher': coachMeta('push', 'triceps', 'iso', { kg: 20, swaps: ['overhead-triceps-extension', 'close-grip-bench-press'] }),
+  'close-grip-bench-press': coachMeta('push', 'triceps', 'heavy', { kg: 40, swaps: ['bench-press', 'skull-crusher', 'bench-dips'] }),
+  'dumbbell-kickback': coachMeta('push', 'triceps', 'iso', { minimal: true, kg: 6, inc: 1, swaps: ['bench-dips', 'triceps-pushdown'] }),
+  'bench-dips': coachMeta('push', 'triceps', 'compound', { minimal: true, bw: true, swaps: ['dumbbell-kickback', 'chest-dips'] })
+});
 
 function roundCoachWeight(val, step = 2.5) {
   if (!Number.isFinite(val) || val <= 0) return 0;
@@ -871,57 +968,72 @@ export function getExerciseProgression(exerciseId, strengthSessions = [], goalMo
 }
 
 const FOCUS_SLOT_TEMPLATES = {
+  // Each slot lists candidates in priority order; accessory slots (index >= 2)
+  // rotate to an option not used in the last session of the same focus.
+  // Every slot keeps at least one minimalFriendly option for 'minimal' equipment.
   upper: [
-    ['bench-press', 'push-up'],
-    ['barbell-row', 'pull-up'],
-    ['overhead-press', 'push-up'],
-    ['pull-up', 'barbell-row'],
-    ['face-pull', 'bicep-curl'],
-    ['bicep-curl', 'face-pull'],
+    ['bench-press', 'push-up', 'incline-dumbbell-press'],
+    ['barbell-row', 'pull-up', 'dumbbell-row'],
+    ['overhead-press', 'push-up', 'seated-dumbbell-press', 'incline-bench-press'],
+    ['pull-up', 'barbell-row', 'lat-pulldown', 'chin-up', 'inverted-row'],
+    ['face-pull', 'bicep-curl', 'lateral-raise', 'hammer-curl'],
+    ['bicep-curl', 'face-pull', 'triceps-pushdown', 'dumbbell-kickback', 'hammer-curl'],
     ['plank', 'dead-bug']
   ],
   push: [
-    ['bench-press', 'push-up'],
-    ['overhead-press', 'bench-press'],
-    ['push-up', 'overhead-press'],
-    ['face-pull', 'plank'],
-    ['plank', 'dead-bug'],
-    ['dead-bug', 'plank']
+    ['bench-press', 'push-up', 'incline-dumbbell-press'],
+    ['overhead-press', 'bench-press', 'seated-dumbbell-press'],
+    ['push-up', 'overhead-press', 'incline-bench-press', 'incline-dumbbell-press', 'chest-dips'],
+    ['lateral-raise', 'face-pull'],
+    ['triceps-pushdown', 'dumbbell-kickback', 'skull-crusher', 'bench-dips'],
+    ['cable-crossover', 'dumbbell-fly', 'chest-dips'],
+    ['plank', 'dead-bug']
   ],
   pull: [
-    ['pull-up', 'barbell-row'],
-    ['barbell-row', 'pull-up'],
-    ['face-pull', 'bicep-curl'],
-    ['bicep-curl', 'face-pull'],
-    ['rdl', 'dead-bug'],
+    ['pull-up', 'barbell-row', 'lat-pulldown', 'chin-up'],
+    ['barbell-row', 'pull-up', 'seated-cable-row', 'dumbbell-row', 't-bar-row'],
+    ['face-pull', 'bicep-curl', 'straight-arm-pulldown', 'inverted-row'],
+    ['bicep-curl', 'face-pull', 'hammer-curl', 'barbell-curl', 'incline-curl'],
+    ['seated-cable-row', 'dumbbell-row', 'inverted-row', 'chin-up'],
+    ['hammer-curl', 'concentration-curl', 'cable-curl', 'wrist-curl'],
     ['plank', 'dead-bug']
   ],
   lower: [
-    ['squat', 'bulgarian-split-squat'],
+    ['squat', 'bulgarian-split-squat', 'front-squat', 'goblet-squat'],
     ['rdl', 'deadlift'],
-    ['hip-thrust', 'bulgarian-split-squat'],
-    ['bulgarian-split-squat', 'lunge'],
-    ['calf-raise', 'lunge'],
+    ['hip-thrust', 'bulgarian-split-squat', 'leg-press', 'glute-kickback'],
+    ['bulgarian-split-squat', 'lunge', 'hack-squat', 'sumo-squat', 'jump-step-up'],
+    ['calf-raise', 'lunge', 'single-leg-calf-raise'],
+    ['lying-leg-curl', 'seated-leg-curl', 'leg-extension', 'back-extension', 'band-hip-abduction'],
     ['plank', 'dead-bug'],
     ['dead-bug', 'plank']
   ],
   fullbody: [
-    ['squat', 'bulgarian-split-squat'],
-    ['bench-press', 'push-up'],
-    ['barbell-row', 'pull-up'],
-    ['rdl', 'hip-thrust'],
-    ['overhead-press', 'face-pull'],
+    ['squat', 'bulgarian-split-squat', 'goblet-squat'],
+    ['bench-press', 'push-up', 'incline-dumbbell-press'],
+    ['barbell-row', 'pull-up', 'dumbbell-row', 'lat-pulldown'],
+    ['rdl', 'hip-thrust', 'leg-press'],
+    ['overhead-press', 'face-pull', 'seated-dumbbell-press'],
     ['plank', 'dead-bug'],
-    ['calf-raise', 'bicep-curl']
+    ['calf-raise', 'bicep-curl', 'hammer-curl', 'triceps-pushdown']
   ],
   runner: [
-    ['bulgarian-split-squat', 'lunge'],
+    ['bulgarian-split-squat', 'lunge', 'jump-step-up'],
     ['rdl', 'hip-thrust'],
-    ['calf-raise', 'lunge'],
+    ['calf-raise', 'lunge', 'single-leg-calf-raise'],
     ['plank', 'dead-bug'],
-    ['hip-thrust', 'squat'],
+    ['hip-thrust', 'squat', 'goblet-squat', 'band-hip-abduction'],
     ['dead-bug', 'plank'],
-    ['barbell-row', 'push-up']
+    ['barbell-row', 'push-up', 'back-extension']
+  ],
+  arms: [
+    ['bicep-curl', 'barbell-curl', 'ez-bar-curl', 'hammer-curl'],
+    ['triceps-pushdown', 'close-grip-bench-press', 'skull-crusher', 'bench-dips', 'dumbbell-kickback'],
+    ['hammer-curl', 'incline-curl', 'concentration-curl'],
+    ['overhead-triceps-extension', 'skull-crusher', 'dumbbell-kickback', 'bench-dips'],
+    ['preacher-curl', 'cable-curl', 'concentration-curl', 'incline-curl'],
+    ['dumbbell-kickback', 'triceps-pushdown', 'bench-dips'],
+    ['wrist-curl', 'hammer-curl']
   ],
   core: [
     ['plank', 'dead-bug'],
@@ -958,6 +1070,11 @@ const WARMUP_BY_FOCUS = {
     '4 min de movilidad global: tobillos, cadera, columna torácica y hombros.',
     '10 sentadillas profundas con pausa + 8 flexiones controladas.',
     '2 series cortas de aproximación en los dos primeros ejercicios compuestos.'
+  ],
+  arms: [
+    '3 min de movilidad de codo y muñeca (círculos y flexo-extensiones suaves).',
+    '2×15 curls y extensiones de tríceps con banda o peso muy ligero.',
+    '1 serie de aproximación al 50 % en el primer ejercicio de bíceps y de tríceps.'
   ],
   runner: [
     '4 min de movilidad de tobillo, flexores de cadera y equilibrio monopodal (30 s por pierna).',
@@ -1055,7 +1172,7 @@ export function generateCoachSession(state, options = {}) {
     fatigueWarning =
       'Nota: ayer ya trabajaste empuje. Mantén 2 repeticiones en recámara sin llegar al fallo.';
   } else if (
-    (effectiveFocus === 'upper' || effectiveFocus === 'pull') &&
+    (effectiveFocus === 'upper' || effectiveFocus === 'pull' || effectiveFocus === 'arms') &&
     context.recovery.pull === 'fatigado'
   ) {
     fatigueWarning =
@@ -1099,7 +1216,7 @@ export function generateCoachSession(state, options = {}) {
     const fallbackPool = EXERCISES.map((e) => e.id).filter((id) => {
       if (chosenIds.includes(id)) return false;
       if (equipment === 'minimal' && !COACH_EX_META[id]?.minimalFriendly) return false;
-      if (effectiveFocus === 'upper' || effectiveFocus === 'push' || effectiveFocus === 'pull') {
+      if (['upper', 'push', 'pull', 'arms'].includes(effectiveFocus)) {
         return COACH_EX_META[id]?.zone !== 'lower';
       }
       if (effectiveFocus === 'lower') {

@@ -127,13 +127,17 @@ test('YouTube embed parser extracts video IDs from watch, youtu.be, and shorts U
   assert.equal(extractYoutubeEmbedUrl('https://www.youtube.com/results?search_query=squat'), null);
 
   for (const ex of EXERCISES) {
-    assert.ok(ex.videoUrl && ex.videoUrl.endsWith('.mp4'), `missing mp4 videoUrl for ${ex.id}`);
+    assert.ok(
+      ex.videoUrl === null || (ex.videoUrl && ex.videoUrl.endsWith('.mp4')),
+      `videoUrl must be a local mp4 or null (photo loop) for ${ex.id}`
+    );
   }
 
   const sq = getExerciseById('squat');
   const html = renderExerciseDemo(sq, '', 'loop');
   assert.ok(html.includes('<video'));
-  assert.ok(html.includes('autoplay'));
+  assert.ok(html.includes('data-lazy-play'));
+  assert.ok(html.includes('preload="none"'));
   assert.ok(html.includes('loop'));
   assert.ok(html.includes('muted'));
   assert.ok(html.includes('playsinline'));
@@ -142,6 +146,82 @@ test('YouTube embed parser extracts video IDs from watch, youtu.be, and shorts U
 
   const slowHtml = renderExerciseDemo(sq, '', 'slow');
   assert.ok(slowHtml.includes('data-playback-rate="0.5"'));
+
+  // Exercises without a video render the animated start/end photo loop instead.
+  const noVideo = EXERCISES.find((e) => !e.videoUrl);
+  if (noVideo) {
+    const photoHtml = renderExerciseDemo(noVideo, '', 'loop');
+    assert.ok(!photoHtml.includes('<video'));
+    assert.ok(photoHtml.includes(`./assets/exercises/${noVideo.id}-1.jpg`));
+  }
+});
+
+test('exercise catalog offers the requested choice per muscle group with local media', async () => {
+  const fs = await import('node:fs');
+  const { EXERCISES, EXERCISE_CATEGORIES, matchesExerciseCategory } = await import(
+    '../src/modules/exercises.js'
+  );
+  const count = (cat) => EXERCISES.filter((e) => e.category === cat).length;
+  assert.equal(count('Empuje'), 10);
+  assert.equal(count('Tracción'), 10);
+  assert.equal(count('Piernas y glúteo'), 20);
+  assert.equal(count('Brazos'), 15);
+  assert.ok(count('Core') >= 2);
+
+  const ids = EXERCISES.map((e) => e.id);
+  assert.equal(new Set(ids).size, ids.length, 'exercise ids must be unique');
+
+  for (const ex of EXERCISES) {
+    assert.ok(EXERCISE_CATEGORIES.includes(ex.category), `unknown category for ${ex.id}`);
+    assert.ok(ex.cues.length >= 3, `needs technique cues: ${ex.id}`);
+    for (const n of [0, 1]) {
+      const img = new URL(`../assets/exercises/${ex.id}-${n}.jpg`, import.meta.url);
+      assert.ok(fs.existsSync(img), `missing photo ${ex.id}-${n}.jpg`);
+    }
+  }
+
+  const runners = EXERCISES.filter((e) => matchesExerciseCategory(e, 'Corredores'));
+  assert.ok(runners.length >= 8);
+  assert.ok(runners.every((e) => e.runner));
+  assert.equal(EXERCISES.filter((e) => matchesExerciseCategory(e, 'Todos')).length, EXERCISES.length);
+});
+
+test('coach knows every catalog exercise and builds valid sessions for every focus', async () => {
+  const { EXERCISES, getExerciseById } = await import('../src/modules/exercises.js');
+  const { COACH_EX_META, COACH_FOCUS_OPTIONS, generateCoachSession } = await import(
+    '../src/lib/coach.js'
+  );
+  const { createDefaultState } = await import('../src/lib/storage.js');
+
+  for (const ex of EXERCISES) {
+    const meta = COACH_EX_META[ex.id];
+    assert.ok(meta, `missing coach metadata for ${ex.id}`);
+    for (const swapId of meta.swaps) assert.ok(getExerciseById(swapId), `bad swap ${swapId}`);
+  }
+
+  const state = createDefaultState();
+  for (const focus of COACH_FOCUS_OPTIONS.map((f) => f.id)) {
+    for (const equipment of ['gym', 'minimal']) {
+      const plan = generateCoachSession(state, {
+        focus,
+        equipment,
+        durationMin: 90,
+        referenceDateISO: '2026-06-10'
+      });
+      assert.ok(plan.exercises.length >= 3, `${focus}/${equipment} too short`);
+      const uniq = new Set(plan.exercises.map((e) => e.exerciseId));
+      assert.equal(uniq.size, plan.exercises.length);
+      for (const e of plan.exercises) {
+        assert.ok(getExerciseById(e.exerciseId), `unknown exercise ${e.exerciseId}`);
+        if (equipment === 'minimal') {
+          assert.ok(COACH_EX_META[e.exerciseId].minimalFriendly, `${focus}: ${e.exerciseId} not minimal`);
+        }
+      }
+    }
+  }
+
+  const arms = generateCoachSession(state, { focus: 'arms', durationMin: 60, referenceDateISO: '2026-06-10' });
+  assert.ok(arms.exercises.every((e) => getExerciseById(e.exerciseId).category === 'Brazos'));
 });
 
 test('coach analyzes yesterday workout and recommends complementary fresh muscles', async () => {
