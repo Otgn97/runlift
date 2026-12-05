@@ -126,11 +126,13 @@ test('YouTube embed parser extracts video IDs from watch, youtu.be, and shorts U
   );
   assert.equal(extractYoutubeEmbedUrl('https://www.youtube.com/results?search_query=squat'), null);
 
+  const fs = await import('node:fs');
   for (const ex of EXERCISES) {
-    assert.ok(
-      ex.videoUrl === null || (ex.videoUrl && ex.videoUrl.endsWith('.mp4')),
-      `videoUrl must be a local mp4 or null (photo loop) for ${ex.id}`
-    );
+    assert.ok(ex.videoUrl && ex.videoUrl.endsWith('.mp4'), `missing mp4 videoUrl for ${ex.id}`);
+    if (ex.videoUrl.startsWith('./assets/exercises/')) {
+      const mp4 = new URL(`../${ex.videoUrl.slice(2)}`, import.meta.url);
+      assert.ok(fs.existsSync(mp4), `missing local mp4 ${ex.videoUrl}`);
+    }
   }
 
   const sq = getExerciseById('squat');
@@ -146,14 +148,6 @@ test('YouTube embed parser extracts video IDs from watch, youtu.be, and shorts U
 
   const slowHtml = renderExerciseDemo(sq, '', 'slow');
   assert.ok(slowHtml.includes('data-playback-rate="0.5"'));
-
-  // Exercises without a video render the animated start/end photo loop instead.
-  const noVideo = EXERCISES.find((e) => !e.videoUrl);
-  if (noVideo) {
-    const photoHtml = renderExerciseDemo(noVideo, '', 'loop');
-    assert.ok(!photoHtml.includes('<video'));
-    assert.ok(photoHtml.includes(`./assets/exercises/${noVideo.id}-1.jpg`));
-  }
 });
 
 test('exercise catalog offers the requested choice per muscle group with local media', async () => {
