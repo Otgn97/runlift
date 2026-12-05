@@ -1,4 +1,4 @@
-const CACHE_NAME = 'runlift-v3';
+const CACHE_NAME = 'runlift-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './src/lib/storage.js',
   './src/lib/running.js',
   './src/lib/analytics.js',
+  './src/lib/coach.js',
   './src/modules/exercises.js',
   './manifest.webmanifest'
 ];

@@ -132,3 +132,199 @@ test('YouTube embed parser extracts video IDs from watch, youtu.be, and shorts U
   assert.ok(html.includes('./assets/exercises/squat-1.jpg'));
 });
 
+test('coach analyzes yesterday workout and recommends complementary fresh muscles', async () => {
+  const { analyzeTrainingContext } = await import('../src/lib/coach.js');
+
+  // Case 1: Yesterday was heavy lower body strength -> Today should recommend upper body
+  const stateAfterLegs = createDefaultState();
+  stateAfterLegs.strengthSessions.push({
+    id: 's-leg',
+    date: '2026-12-04',
+    title: 'Pierna Pesada',
+    exercises: [
+      {
+        exerciseId: 'squat',
+        sets: [
+          { weightKg: 80, reps: 8, done: true },
+          { weightKg: 80, reps: 8, done: true },
+          { weightKg: 80, reps: 8, done: true }
+        ]
+      },
+      {
+        exerciseId: 'rdl',
+        sets: [
+          { weightKg: 70, reps: 10, done: true },
+          { weightKg: 70, reps: 10, done: true }
+        ]
+      }
+    ]
+  });
+
+  const ctx1 = analyzeTrainingContext(stateAfterLegs, '2026-12-05');
+  assert.equal(ctx1.recovery.lower, 'fatigado');
+  assert.equal(ctx1.recovery.push, 'fresco');
+  assert.equal(ctx1.recommendedFocus, 'upper');
+  assert.ok(ctx1.yesterdayRecap.includes('Pierna Pesada'));
+
+  // Case 2: Yesterday was demanding interval running -> Today protects legs and recommends upper
+  const stateAfterIntervals = createDefaultState();
+  stateAfterIntervals.runs.push({
+    id: 'r-int',
+    date: '2026-12-04',
+    type: 'series',
+    distanceKm: 9,
+    durationSec: 2520,
+    feeling: 2
+  });
+  const ctx2 = analyzeTrainingContext(stateAfterIntervals, '2026-12-05');
+  assert.equal(ctx2.recovery.lower, 'fatigado');
+  assert.equal(ctx2.recommendedFocus, 'upper');
+
+  // Case 3: Yesterday was Upper Body -> Today recommends Lower Body
+  const stateAfterUpper = createDefaultState();
+  stateAfterUpper.strengthSessions.push({
+    id: 's-up',
+    date: '2026-12-04',
+    title: 'Torso Completo',
+    exercises: [
+      {
+        exerciseId: 'bench-press',
+        sets: [
+          { weightKg: 60, reps: 8, done: true },
+          { weightKg: 60, reps: 8, done: true },
+          { weightKg: 60, reps: 8, done: true }
+        ]
+      },
+      {
+        exerciseId: 'barbell-row',
+        sets: [
+          { weightKg: 55, reps: 10, done: true },
+          { weightKg: 55, reps: 10, done: true },
+          { weightKg: 55, reps: 10, done: true }
+        ]
+      }
+    ]
+  });
+  const ctx3 = analyzeTrainingContext(stateAfterUpper, '2026-12-05');
+  assert.equal(ctx3.recommendedFocus, 'lower');
+});
+
+test('coach remembers exercise history and applies double progressive overload (+reps then +kg)', async () => {
+  const { getExerciseProgression, getCoachProgressionReport } = await import('../src/lib/coach.js');
+
+  // 1. No prior history -> baseline
+  const p0 = getExerciseProgression('bench-press', [], 'hypertrophy');
+  assert.equal(p0.hasHistory, false);
+  assert.equal(p0.progressionType, 'baseline');
+  assert.equal(p0.targetWeightKg, 45);
+  assert.equal(p0.targetReps, 6);
+
+  // 2. Hit 3x6 @ 50kg (inside 6-8 hypertrophy range) -> keep 50kg, increase to 7 reps
+  const sessionsStep1 = [
+    {
+      id: 's1',
+      date: '2026-12-01',
+      title: 'Torso',
+      exercises: [
+        {
+          exerciseId: 'bench-press',
+          sets: [
+            { weightKg: 50, reps: 6, done: true },
+            { weightKg: 50, reps: 6, done: true },
+            { weightKg: 50, reps: 6, done: true }
+          ]
+        }
+      ]
+    }
+  ];
+  const p1 = getExerciseProgression('bench-press', sessionsStep1, 'hypertrophy');
+  assert.equal(p1.progressionType, 'reps_up');
+  assert.equal(p1.targetWeightKg, 50);
+  assert.equal(p1.targetReps, 7);
+
+  // 3. Hit top of range 3x8 @ 50kg -> increase weight +2.5kg to 52.5kg and reset to 6 reps
+  const sessionsStep2 = [
+    {
+      id: 's2',
+      date: '2026-12-04',
+      title: 'Torso',
+      exercises: [
+        {
+          exerciseId: 'bench-press',
+          sets: [
+            { weightKg: 50, reps: 8, done: true },
+            { weightKg: 50, reps: 8, done: true },
+            { weightKg: 50, reps: 8, done: true }
+          ]
+        }
+      ]
+    },
+    ...sessionsStep1
+  ];
+  const p2 = getExerciseProgression('bench-press', sessionsStep2, 'hypertrophy');
+  assert.equal(p2.progressionType, 'weight_up');
+  assert.equal(p2.targetWeightKg, 52.5);
+  assert.equal(p2.targetReps, 6);
+  assert.equal(p2.timesTrained, 2);
+
+  // 4. Deload mode reduces weight by ~10%
+  const pDeload = getExerciseProgression('bench-press', sessionsStep2, 'deload');
+  assert.equal(pDeload.progressionType, 'deload');
+  assert.equal(pDeload.targetWeightKg, 45);
+
+  // 5. Progression report lists remembered exercises
+  const report = getCoachProgressionReport(sessionsStep2, 'hypertrophy');
+  assert.equal(report.length, 1);
+  assert.equal(report[0].exerciseId, 'bench-press');
+  assert.equal(report[0].nextWeightKg, 52.5);
+});
+
+test('coach session generator scales exercise volume to available time and equipment', async () => {
+  const { generateCoachSession, swapExerciseInCoachPlan, COACH_EX_META } = await import(
+    '../src/lib/coach.js'
+  );
+  const state = createDefaultState();
+
+  const express20 = generateCoachSession(state, {
+    durationMin: 20,
+    focus: 'upper',
+    goalMode: 'hypertrophy',
+    equipment: 'gym',
+    referenceDateISO: '2026-12-05'
+  });
+  const full75 = generateCoachSession(state, {
+    durationMin: 75,
+    focus: 'upper',
+    goalMode: 'hypertrophy',
+    equipment: 'gym',
+    referenceDateISO: '2026-12-05'
+  });
+
+  assert.equal(express20.exercises.length, 3);
+  assert.ok(full75.exercises.length >= 6);
+  assert.ok(full75.totalSets > express20.totalSets);
+
+  // Minimal equipment mode only chooses dumbbell / bodyweight exercises
+  const minimalLower = generateCoachSession(state, {
+    durationMin: 45,
+    focus: 'lower',
+    goalMode: 'hypertrophy',
+    equipment: 'minimal',
+    referenceDateISO: '2026-12-05'
+  });
+  for (const ex of minimalLower.exercises) {
+    assert.equal(
+      COACH_EX_META[ex.exerciseId].minimalFriendly,
+      true,
+      `expected ${ex.exerciseId} to be minimalFriendly`
+    );
+  }
+
+  // Swapping an exercise replaces it without duplicating existing exercises
+  const swapped = swapExerciseInCoachPlan(express20, 0, state);
+  assert.notEqual(swapped.exercises[0].exerciseId, express20.exercises[0].exerciseId);
+  const uniqueIds = new Set(swapped.exercises.map((e) => e.exerciseId));
+  assert.equal(uniqueIds.size, swapped.exercises.length);
+});
+
+

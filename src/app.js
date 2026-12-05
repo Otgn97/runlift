@@ -28,6 +28,18 @@ import {
   extractYoutubeEmbedUrl,
   renderExerciseDemo
 } from './modules/exercises.js';
+import {
+  COACH_TIME_OPTIONS,
+  COACH_FOCUS_OPTIONS,
+  COACH_GOAL_MODES,
+  COACH_EQUIPMENT_MODES,
+  COACH_EX_META,
+  analyzeTrainingContext,
+  getExerciseProgression,
+  generateCoachSession,
+  swapExerciseInCoachPlan,
+  getCoachProgressionReport
+} from './lib/coach.js';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const uid = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -42,9 +54,12 @@ const DOW_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
 let state = loadState();
 let ui = {
-  tab: 'calendar', // 'calendar' | 'strength' | 'running' | 'exercises' | 'progress'
+  tab: 'calendar', // 'calendar' | 'coach' | 'strength' | 'running' | 'exercises' | 'progress'
   selectedDate: todayISO(),
   weekStart: getWeekStartISO(todayISO()),
+  // Personal Trainer (Coach)
+  coachTargetDate: todayISO(),
+  coachPlan: null,
   // Strength live session
   activeWorkout: null,
   editingRoutine: null,
@@ -154,6 +169,92 @@ function setTimerPreset(sec) {
   render();
 }
 
+function overloadBadgeClass(type) {
+  if (type === 'weight_up') return 'badge-overload-up';
+  if (type === 'reps_up') return 'badge-overload-reps';
+  if (type === 'deload') return 'badge-overload-deload';
+  return 'badge-neutral';
+}
+
+function ensureCoachPlan() {
+  if (!ui.coachPlan || ui.coachPlan.date !== ui.coachTargetDate) {
+    ui.coachPlan = generateCoachSession(state, {
+      ...(state.coachMemory?.preferences || {}),
+      referenceDateISO: ui.coachTargetDate
+    });
+  }
+  return ui.coachPlan;
+}
+
+function regenerateCoachPlan(overrides = {}) {
+  if (!state.coachMemory) {
+    state.coachMemory = {
+      preferences: { durationMin: 45, focus: 'auto', goalMode: 'hypertrophy', equipment: 'gym' },
+      generatedHistory: []
+    };
+  }
+  state.coachMemory.preferences = {
+    ...state.coachMemory.preferences,
+    ...overrides
+  };
+  persist();
+  ui.coachPlan = generateCoachSession(state, {
+    ...state.coachMemory.preferences,
+    referenceDateISO: ui.coachTargetDate
+  });
+}
+
+function startWorkoutFromCoachPlan(plan) {
+  if (!plan) return;
+  if (!state.coachMemory) {
+    state.coachMemory = {
+      preferences: { durationMin: 45, focus: 'auto', goalMode: 'hypertrophy', equipment: 'gym' },
+      generatedHistory: []
+    };
+  }
+  state.coachMemory.generatedHistory.unshift({
+    id: plan.id,
+    createdAt: new Date().toISOString(),
+    date: plan.date,
+    focus: plan.effectiveFocus,
+    durationMin: plan.durationMin,
+    goalMode: plan.goalMode,
+    title: plan.title,
+    exerciseIds: plan.exercises.map((e) => e.exerciseId),
+    completedSessionId: null
+  });
+  if (state.coachMemory.generatedHistory.length > 30) {
+    state.coachMemory.generatedHistory.length = 30;
+  }
+  persist();
+
+  const firstRest = plan.exercises[0]?.restSec || 90;
+  stopTimer();
+  ui.timerPreset = [60, 90, 120, 180].includes(firstRest) ? firstRest : 90;
+  ui.timerSeconds = firstRest;
+
+  ui.activeWorkout = {
+    id: uid('str'),
+    date: plan.date || todayISO(),
+    routineId: null,
+    coachPlanId: plan.id,
+    title: plan.title,
+    notes: plan.contextSummary || '',
+    exercises: plan.exercises.map((item) => ({
+      exerciseId: item.exerciseId,
+      name: item.name,
+      coachProg: item.progression,
+      sets: Array.from({ length: Math.max(1, item.targetSets) }, () => ({
+        weightKg: Number(item.targetWeightKg) || 0,
+        reps: Number(item.targetReps) || 8,
+        done: false
+      }))
+    }))
+  };
+  ui.tab = 'strength';
+  render();
+}
+
 function startWorkoutFromRoutine(routine) {
   ui.activeWorkout = {
     id: uid('str'),
@@ -190,19 +291,40 @@ function finishActiveWorkout() {
     showToast('Marca al menos una serie completada antes de guardar.');
     return;
   }
-  state.strengthSessions.unshift({
-    ...ui.activeWorkout,
+  const cleanExercises = ui.activeWorkout.exercises.map(({ exerciseId, name, sets }) => ({
+    exerciseId,
+    name,
+    sets
+  }));
+  const savedSession = {
+    id: ui.activeWorkout.id,
+    date: ui.activeWorkout.date,
+    routineId: ui.activeWorkout.routineId || null,
+    coachPlanId: ui.activeWorkout.coachPlanId || null,
+    title: ui.activeWorkout.title,
+    notes: ui.activeWorkout.notes || '',
+    exercises: cleanExercises,
     totalVolumeKg: vol
-  });
+  };
+  state.strengthSessions.unshift(savedSession);
+
+  if (ui.activeWorkout.coachPlanId && state.coachMemory?.generatedHistory) {
+    const histEntry = state.coachMemory.generatedHistory.find(
+      (h) => h.id === ui.activeWorkout.coachPlanId
+    );
+    if (histEntry) histEntry.completedSessionId = savedSession.id;
+  }
+
   // Mark matching planned item if exists
   const matchPlan = state.plannedItems.find(
     (p) => !p.completed && p.kind === 'strength' && p.date === ui.activeWorkout.date
   );
   if (matchPlan) matchPlan.completed = true;
+  ui.coachPlan = null;
   persist();
   stopTimer();
   ui.activeWorkout = null;
-  showToast(`Sesión guardada (${vol.toLocaleString('es-ES')} kg)`);
+  showToast(`Sesión guardada (${vol.toLocaleString('es-ES')} kg) · Progresión actualizada`);
 }
 
 /* ==================== RENDER HELPERS ==================== */
@@ -215,6 +337,7 @@ function renderCalendarTab() {
   const dayRuns = state.runs.filter((r) => r.date === ui.selectedDate);
   const dayStrength = state.strengthSessions.filter((s) => s.date === ui.selectedDate);
   const dayPlanned = state.plannedItems.filter((p) => p.date === ui.selectedDate);
+  const coachCtx = analyzeTrainingContext(state, ui.selectedDate);
 
   const stripHtml = days
     .map((d, idx) => {
@@ -256,6 +379,23 @@ function renderCalendarTab() {
       <div class="kpi">
         <div class="kpi-label">Sesiones</div>
         <div class="kpi-value mono">${wk.sessions}</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Recomendación del entrenador personal">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-strength">Entrenador Personal · ${ui.selectedDate === todayISO() ? 'Hoy' : ui.selectedDate}</span>
+        </div>
+        <button class="btn btn-sm" data-action="open-coach-for-day" data-date="${ui.selectedDate}">Personalizar →</button>
+      </div>
+      <div class="coach-recap">${esc(coachCtx.yesterdayRecap)}</div>
+      <h2 class="coach-headline">${esc(coachCtx.headline)}</h2>
+      <p class="coach-rationale">${esc(coachCtx.rationale)}</p>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-strength" style="flex:1;" data-action="coach-quick-generate" data-date="${ui.selectedDate}" data-mins="${coachCtx.recommendedMinutes}">
+          Crear sesión recomendada (${coachCtx.recommendedMinutes} min)
+        </button>
       </div>
     </section>
 
@@ -354,6 +494,252 @@ function renderCalendarTab() {
   `;
 }
 
+function renderCoachTab() {
+  const today = todayISO();
+  const tomorrow = addDaysISO(today, 1);
+  const prefs = state.coachMemory?.preferences || {
+    durationMin: 45,
+    focus: 'auto',
+    goalMode: 'hypertrophy',
+    equipment: 'gym'
+  };
+  const ctx = analyzeTrainingContext(state, ui.coachTargetDate);
+  const plan = ensureCoachPlan();
+  const progReport = getCoachProgressionReport(state.strengthSessions, prefs.goalMode);
+
+  const recoveryLabels = {
+    fresco: 'Fresco · Listo',
+    recuperando: 'Recuperando',
+    fatigado: 'Fatigado ayer'
+  };
+
+  const renderZonePill = (title, stateKey) => {
+    const st = ctx.recovery[stateKey] || 'fresco';
+    return `
+      <div class="recovery-pill">
+        <span class="recovery-zone">${title}</span>
+        <span class="recovery-state status-${st}">
+          <span class="status-dot"></span>
+          ${recoveryLabels[st]}
+        </span>
+      </div>`;
+  };
+
+  return `
+    <section class="card" aria-label="Diagnóstico diario del entrenador">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Entrenador Personal</h2>
+          <p class="card-sub">Prescripción inteligente según tu fatiga de ayer y sobrecarga progresiva</p>
+        </div>
+        <div class="row">
+          <button class="chip ${ui.coachTargetDate === today ? 'active' : ''}" data-action="coach-set-date" data-date="${today}">Hoy</button>
+          <button class="chip ${ui.coachTargetDate === tomorrow ? 'active' : ''}" data-action="coach-set-date" data-date="${tomorrow}">Mañana</button>
+          ${
+            ui.coachTargetDate !== today && ui.coachTargetDate !== tomorrow
+              ? `<span class="chip active">${ui.coachTargetDate}</span>`
+              : ''
+          }
+        </div>
+      </div>
+
+      <div class="coach-recap">
+        ${esc(ctx.yesterdayRecap)}
+        ${
+          ctx.todayCompletedCount > 0 && ui.coachTargetDate === today
+            ? `<div style="margin-top:6px;color:var(--ok);font-weight:700;">
+                ✓ Ya has registrado ${ctx.todayCompletedCount} sesión hoy. Pulsa «Mañana» arriba para ver qué te toca mañana según el entreno de hoy.
+              </div>`
+            : ''
+        }
+      </div>
+
+      <h3 class="coach-headline">${esc(ctx.headline)}</h3>
+      <p class="coach-rationale">${esc(ctx.rationale)}</p>
+
+      <div class="recovery-grid" aria-label="Estado de recuperación muscular">
+        ${renderZonePill('Pierna y Glúteo', 'lower')}
+        ${renderZonePill('Empuje · Pecho', 'push')}
+        ${renderZonePill('Tracción · Espalda', 'pull')}
+        ${renderZonePill('Core y Postura', 'core')}
+      </div>
+    </section>
+
+    <section class="card" aria-label="Configurador de sesión por tiempo y objetivo">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Diseña tu sesión de hoy</h2>
+          <p class="card-sub">Dime cuánto tiempo tienes y qué quieres entrenar</p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="field">
+          <label>1. Tiempo disponible</label>
+          <div class="time-grid">
+            ${COACH_TIME_OPTIONS.map(
+              (m) => `
+              <button class="time-btn ${Number(prefs.durationMin) === m ? 'active' : ''}" data-action="coach-set-time" data-mins="${m}">
+                ${m} min
+              </button>`
+            ).join('')}
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:4px;">
+          <label>2. ¿Qué quieres entrenar?</label>
+          <div class="focus-grid">
+            ${COACH_FOCUS_OPTIONS.map(
+              (opt) => `
+              <button class="focus-btn ${prefs.focus === opt.id ? 'active' : ''}" data-action="coach-set-focus" data-focus="${opt.id}">
+                <strong>${esc(opt.label)}</strong>
+                <span>${esc(opt.desc)}</span>
+              </button>`
+            ).join('')}
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:4px;">
+          <div class="field">
+            <label for="coach-goal-select">3. Método de progresión</label>
+            <select id="coach-goal-select" class="select">
+              ${COACH_GOAL_MODES.map(
+                (g) => `<option value="${g.id}" ${prefs.goalMode === g.id ? 'selected' : ''}>${esc(g.label)}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label for="coach-equip-select">4. Material disponible</label>
+            <select id="coach-equip-select" class="select">
+              ${COACH_EQUIPMENT_MODES.map(
+                (eq) => `<option value="${eq.id}" ${prefs.equipment === eq.id ? 'selected' : ''}>${esc(eq.label)}</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Sesión generada por el entrenador">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">${esc(plan.title)}</h2>
+          <p class="card-sub mono">
+            ~${plan.estimatedMinutes} min estimados · ${plan.totalSets} series · ${plan.projectedVolumeKg.toLocaleString('es-ES')} kg proyectados
+          </p>
+        </div>
+        <span class="badge badge-strength">${plan.goalLabel}</span>
+      </div>
+
+      ${plan.fatigueWarning ? `<div class="coach-warning">${esc(plan.fatigueWarning)}</div>` : ''}
+
+      <div class="stack">
+        <div>
+          <div class="kpi-label" style="margin-bottom:6px;">Calentamiento específico (5 min)</div>
+          <ul class="warmup-list">
+            ${plan.warmupSteps.map((step) => `<li>${esc(step)}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="kpi-label" style="margin-top:4px;">Bloque principal · Sobrecarga Progresiva</div>
+
+        ${plan.exercises
+          .map((item, idx) => {
+            const p = item.progression;
+            const unit = item.isTimed ? 's' : ' reps';
+            const loadStr =
+              item.targetWeightKg > 0 ? `${item.targetWeightKg} kg` : 'Peso corporal';
+            return `
+              <div class="coach-ex-item">
+                <div class="coach-ex-top">
+                  <div>
+                    <span class="mono" style="color:var(--text-muted);font-weight:700;font-size:0.8rem;">0${idx + 1}</span>
+                    <strong style="margin-left:6px;font-size:0.95rem;">${esc(item.name)}</strong>
+                    <div class="card-sub">${esc(item.category)} · ${esc(item.equipment)}</div>
+                  </div>
+                  <span class="badge ${overloadBadgeClass(p.progressionType)}">${esc(p.badgeText)}</span>
+                </div>
+
+                <div class="row">
+                  <div class="coach-ex-prescription mono">
+                    ${item.targetSets} series × ${item.targetReps}${unit} · ${loadStr}
+                  </div>
+                  <span class="card-sub mono">Descanso: ${item.restSec}s</span>
+                </div>
+
+                <div class="coach-ex-meta">
+                  <strong>${esc(p.lastSummary)}</strong> — ${esc(p.reason)}
+                </div>
+
+                <div class="row">
+                  <button class="btn btn-sm" data-action="open-ex-modal" data-id="${item.exerciseId}">Ver técnica</button>
+                  <button class="btn btn-sm" data-action="coach-swap-ex" data-idx="${idx}">Cambiar variante ↻</button>
+                </div>
+              </div>`;
+          })
+          .join('')}
+      </div>
+
+      <div class="stack" style="margin-top:16px;">
+        <button class="btn btn-strength" data-action="coach-start-workout">
+          Empezar entrenamiento ahora (${plan.exercises.length} ejercicios)
+        </button>
+        <div class="row">
+          <button class="btn" style="flex:1;" data-action="coach-save-routine">Guardar en mis rutinas</button>
+          <button class="btn" style="flex:1;" data-action="coach-schedule-plan">Planificar para ${plan.date}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Memoria de progresión del entrenador">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Memoria del Entrenador</h2>
+          <p class="card-sub">Historial aprendido por ejercicio y siguiente objetivo de sobrecarga</p>
+        </div>
+        <span class="badge badge-neutral mono">${progReport.length} ejercicios</span>
+      </div>
+
+      ${
+        progReport.length > 0
+          ? `<div class="stack">
+              ${progReport
+                .map((r) => {
+                  const unit = r.isTimed ? 's' : ' reps';
+                  const lastStr = `${r.lastEntry.setsCount}×${r.lastEntry.avgReps}${r.isTimed ? 's' : ''}${
+                    r.lastEntry.weightKg > 0 ? ` @ ${r.lastEntry.weightKg} kg` : ''
+                  }`;
+                  const nextStr = `${r.nextReps}${unit}${
+                    r.nextWeightKg > 0 ? ` @ ${r.nextWeightKg} kg` : ''
+                  }`;
+                  const deltaTag =
+                    r.timesTrained > 1 && r.weightDelta > 0
+                      ? ` · +${r.weightDelta} kg desde inicio`
+                      : '';
+                  return `
+                    <div class="list-item" style="align-items:flex-start;">
+                      <div>
+                        <strong>${esc(r.name)}</strong>
+                        <div class="card-sub mono">
+                          ${r.timesTrained} ${r.timesTrained === 1 ? 'sesión' : 'sesiones'} · Última: ${lastStr}${deltaTag}
+                        </div>
+                        <div class="card-sub mono" style="margin-top:2px;color:var(--text);">
+                          Próximo objetivo: <strong>${nextStr}</strong>
+                        </div>
+                      </div>
+                      <span class="badge ${overloadBadgeClass(r.progressionType)}">${esc(r.badgeText)}</span>
+                    </div>`;
+                })
+                .join('')}
+            </div>`
+          : `<div class="empty-state">
+              Todavía no has completado sesiones de fuerza. En cuanto guardes tu primer entrenamiento, el entrenador memorizará tus pesos y repeticiones para calcular tu sobrecarga progresiva sesión tras sesión.
+            </div>`
+      }
+    </section>
+  `;
+}
+
 function renderStrengthTab() {
   if (ui.activeWorkout) {
     const w = ui.activeWorkout;
@@ -388,8 +774,26 @@ function renderStrengthTab() {
 
         <div class="stack">
           ${w.exercises
-            .map(
-              (ex, exIdx) => `
+            .map((ex, exIdx) => {
+              const prog =
+                ex.coachProg ||
+                getExerciseProgression(
+                  ex.exerciseId,
+                  state.strengthSessions,
+                  state.coachMemory?.preferences?.goalMode || 'hypertrophy'
+                );
+              const isTimed = Boolean(COACH_EX_META[ex.exerciseId]?.isTimed);
+              const unit = isTimed ? 's' : ' reps';
+              const targetSummary = `${prog.targetReps}${unit}${
+                prog.targetWeightKg > 0 ? ` × ${prog.targetWeightKg} kg` : ''
+              }`;
+              const hasMismatch = ex.sets.some(
+                (s) =>
+                  !s.done &&
+                  (Number(s.weightKg) !== Number(prog.targetWeightKg) ||
+                    Number(s.reps) !== Number(prog.targetReps))
+              );
+              return `
             <div class="card" style="background:var(--surface-2);box-shadow:none;">
               <div class="row">
                 <div>
@@ -400,9 +804,20 @@ function renderStrengthTab() {
                   <button class="btn btn-sm btn-ghost" data-action="remove-wk-ex" data-idx="${exIdx}">✕</button>
                 </div>
               </div>
+              <div class="wk-coach-bar">
+                <div>
+                  <span class="badge ${overloadBadgeClass(prog.progressionType)}" style="margin-right:6px;">${esc(prog.badgeText)}</span>
+                  <span class="mono">${esc(prog.lastSummary)} → Meta hoy: <strong>${targetSummary}</strong></span>
+                </div>
+                ${
+                  prog.hasHistory && hasMismatch
+                    ? `<button class="btn btn-sm" data-action="apply-wk-overload" data-ex="${exIdx}">Aplicar meta</button>`
+                    : ''
+                }
+              </div>
               <table class="set-table">
                 <thead>
-                  <tr><th>Serie</th><th>Peso (kg)</th><th>Reps</th><th>OK</th><th></th></tr>
+                  <tr><th>Serie</th><th>Peso (kg)</th><th>${isTimed ? 'Segs' : 'Reps'}</th><th>OK</th><th></th></tr>
                 </thead>
                 <tbody>
                   ${ex.sets
@@ -428,8 +843,8 @@ function renderStrengthTab() {
               <div style="margin-top:8px;">
                 <button class="btn btn-sm" data-action="add-set" data-ex="${exIdx}">+ Añadir serie</button>
               </div>
-            </div>`
-            )
+            </div>`;
+            })
             .join('')}
         </div>
 
@@ -972,6 +1387,7 @@ function render() {
 
   const contentMap = {
     calendar: renderCalendarTab,
+    coach: renderCoachTab,
     strength: renderStrengthTab,
     running: renderRunningTab,
     exercises: renderExercisesTab,
@@ -1008,6 +1424,10 @@ function render() {
         <button class="nav-item ${ui.tab === 'calendar' ? 'active' : ''}" data-action="nav" data-tab="calendar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           Semana
+        </button>
+        <button class="nav-item ${ui.tab === 'coach' ? 'active' : ''}" data-action="nav" data-tab="coach">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 5.2L20 8l-4 4 .9 5.6L12 15l-4.9 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+          Coach
         </button>
         <button class="nav-item ${ui.tab === 'strength' ? 'active' : ''}" data-action="nav" data-tab="strength">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
@@ -1070,6 +1490,99 @@ document.addEventListener('click', (e) => {
       ui.weekStart = getWeekStartISO(ui.selectedDate);
       render();
       break;
+    case 'open-coach-for-day':
+      ui.coachTargetDate = target.dataset.date || todayISO();
+      ui.coachPlan = null;
+      ui.tab = 'coach';
+      render();
+      break;
+    case 'coach-quick-generate':
+      ui.coachTargetDate = target.dataset.date || todayISO();
+      regenerateCoachPlan({
+        focus: 'auto',
+        durationMin: Number(target.dataset.mins) || 45
+      });
+      ui.tab = 'coach';
+      render();
+      break;
+    case 'coach-set-date':
+      ui.coachTargetDate = target.dataset.date || todayISO();
+      ui.coachPlan = null;
+      render();
+      break;
+    case 'coach-set-time':
+      regenerateCoachPlan({ durationMin: Number(target.dataset.mins) || 45 });
+      render();
+      break;
+    case 'coach-set-focus':
+      regenerateCoachPlan({ focus: target.dataset.focus || 'auto' });
+      render();
+      break;
+    case 'coach-swap-ex':
+      ui.coachPlan = swapExerciseInCoachPlan(
+        ensureCoachPlan(),
+        Number(target.dataset.idx),
+        state
+      );
+      render();
+      break;
+    case 'coach-start-workout':
+      startWorkoutFromCoachPlan(ensureCoachPlan());
+      break;
+    case 'coach-save-routine': {
+      const plan = ensureCoachPlan();
+      const newRt = {
+        id: uid('rt'),
+        name: `${plan.focusLabel} (${plan.durationMin} min)`,
+        notes: `Generada por el Coach · ${plan.goalLabel}`,
+        exercises: plan.exercises.map((item) => ({
+          exerciseId: item.exerciseId,
+          targetSets: item.targetSets,
+          targetReps: item.targetReps,
+          defaultWeightKg: item.targetWeightKg
+        }))
+      };
+      state.routines.unshift(newRt);
+      persist();
+      showToast('Sesión guardada en tus rutinas');
+      break;
+    }
+    case 'coach-schedule-plan': {
+      const plan = ensureCoachPlan();
+      state.plannedItems.push({
+        id: uid('pln'),
+        date: plan.date,
+        kind: 'strength',
+        title: plan.title,
+        targetKm: null,
+        completed: false
+      });
+      persist();
+      showToast(`Añadida a la agenda del ${plan.date}`);
+      break;
+    }
+    case 'apply-wk-overload': {
+      const exIdx = Number(target.dataset.ex);
+      const ex = ui.activeWorkout?.exercises[exIdx];
+      if (ex) {
+        const prog =
+          ex.coachProg ||
+          getExerciseProgression(
+            ex.exerciseId,
+            state.strengthSessions,
+            state.coachMemory?.preferences?.goalMode || 'hypertrophy'
+          );
+        ex.sets.forEach((s) => {
+          if (!s.done) {
+            s.weightKg = prog.targetWeightKg;
+            s.reps = prog.targetReps;
+          }
+        });
+        render();
+        showToast('Sobrecarga progresiva aplicada');
+      }
+      break;
+    }
     case 'open-plan-modal':
       ui.showPlanModal = true;
       render();
@@ -1161,14 +1674,20 @@ document.addEventListener('click', (e) => {
       const sel = document.getElementById('add-wk-ex-select');
       const ex = getExerciseById(sel?.value);
       if (ex && ui.activeWorkout) {
+        const prog = getExerciseProgression(
+          ex.id,
+          state.strengthSessions,
+          state.coachMemory?.preferences?.goalMode || 'hypertrophy'
+        );
         ui.activeWorkout.exercises.push({
           exerciseId: ex.id,
           name: ex.name,
-          sets: [
-            { weightKg: 20, reps: 10, done: false },
-            { weightKg: 20, reps: 10, done: false },
-            { weightKg: 20, reps: 10, done: false }
-          ]
+          coachProg: prog,
+          sets: Array.from({ length: 3 }, () => ({
+            weightKg: prog.targetWeightKg,
+            reps: prog.targetReps,
+            done: false
+          }))
         });
         render();
       }
@@ -1244,11 +1763,13 @@ document.addEventListener('click', (e) => {
       break;
     case 'delete-run':
       state.runs = state.runs.filter((r) => r.id !== target.dataset.id);
+      ui.coachPlan = null;
       persist();
       showToast('Carrera eliminada');
       break;
     case 'delete-strength':
       state.strengthSessions = state.strengthSessions.filter((s) => s.id !== target.dataset.id);
+      ui.coachPlan = null;
       persist();
       showToast('Sesión eliminada');
       break;
@@ -1348,6 +1869,16 @@ document.addEventListener('input', (e) => {
 
 document.addEventListener('change', async (e) => {
   const el = e.target;
+  if (el.id === 'coach-goal-select') {
+    regenerateCoachPlan({ goalMode: el.value });
+    render();
+    return;
+  }
+  if (el.id === 'coach-equip-select') {
+    regenerateCoachPlan({ equipment: el.value });
+    render();
+    return;
+  }
   if (el.id === 'gpx-file-input' && el.files?.[0]) {
     try {
       const text = await el.files[0].text();
@@ -1372,6 +1903,7 @@ document.addEventListener('change', async (e) => {
     try {
       const text = await el.files[0].text();
       state = importStateFromJson(text);
+      ui.coachPlan = null;
       persist();
       showToast('Copia de seguridad restaurada');
     } catch (err) {
@@ -1415,6 +1947,7 @@ document.addEventListener('submit', (e) => {
     );
     if (matchPlan) matchPlan.completed = true;
 
+    ui.coachPlan = null;
     persist();
     ui.runDraft = {
       date: todayISO(),

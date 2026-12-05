@@ -50,7 +50,16 @@ export function createDefaultState() {
     strengthSessions: [],
     runs: [],
     plannedItems: [], // { id, date, kind: 'strength'|'running', title, routineId?, runType?, targetKm?, completed, linkedSessionId? }
-    customExerciseLinks: {} // { [exerciseId]: { youtubeUrl?: string, customGifUrl?: string } }
+    customExerciseLinks: {}, // { [exerciseId]: { youtubeUrl?: string, customGifUrl?: string } }
+    coachMemory: {
+      preferences: {
+        durationMin: 45,
+        focus: 'auto',
+        goalMode: 'hypertrophy',
+        equipment: 'gym'
+      },
+      generatedHistory: []
+    }
   };
 }
 
@@ -59,6 +68,8 @@ export function validateStateObject(parsed) {
     throw new Error('El archivo JSON no contiene un objeto válido.');
   }
   const base = createDefaultState();
+  const rawCoach = parsed.coachMemory && typeof parsed.coachMemory === 'object' ? parsed.coachMemory : {};
+  const rawPrefs = rawCoach.preferences && typeof rawCoach.preferences === 'object' ? rawCoach.preferences : {};
   return {
     version: 1,
     theme: parsed.theme === 'light' ? 'light' : 'dark',
@@ -69,7 +80,16 @@ export function validateStateObject(parsed) {
     customExerciseLinks:
       parsed.customExerciseLinks && typeof parsed.customExerciseLinks === 'object'
         ? parsed.customExerciseLinks
-        : {}
+        : {},
+    coachMemory: {
+      preferences: {
+        durationMin: Number(rawPrefs.durationMin) > 0 ? Number(rawPrefs.durationMin) : 45,
+        focus: typeof rawPrefs.focus === 'string' ? rawPrefs.focus : 'auto',
+        goalMode: typeof rawPrefs.goalMode === 'string' ? rawPrefs.goalMode : 'hypertrophy',
+        equipment: rawPrefs.equipment === 'minimal' ? 'minimal' : 'gym'
+      },
+      generatedHistory: Array.isArray(rawCoach.generatedHistory) ? rawCoach.generatedHistory : []
+    }
   };
 }
 

@@ -155,28 +155,28 @@ button { cursor: pointer; }
   max-width: 960px;
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--border);
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
 }
 
 .nav-item {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  padding: 8px 4px;
+  padding: 7px 2px;
   border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  font-size: 0.72rem;
+  gap: 3px;
+  font-size: 0.68rem;
   font-weight: 600;
   transition: color 0.15s ease, background 0.15s ease;
 }
-.nav-item svg { width: 20px; height: 20px; }
+.nav-item svg { width: 19px; height: 19px; }
 .nav-item.active {
   color: var(--text);
   background: var(--surface-2);
@@ -652,9 +652,215 @@ button { cursor: pointer; }
   font-size: 0.9rem;
 }
 
+/* Personal Trainer (Coach) & Progressive Overload */
+.coach-recap {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.coach-headline {
+  margin: 0 0 6px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.coach-rationale {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.recovery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.recovery-pill {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recovery-zone {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.recovery-state {
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-fresco { color: var(--ok); }
+.status-fresco .status-dot { background: var(--ok); }
+.status-recuperando { color: #f59e0b; }
+.status-recuperando .status-dot { background: #f59e0b; }
+.status-fatigado { color: var(--run); }
+.status-fatigado .status-dot { background: var(--run); }
+
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+
+.time-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 9px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: center;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.time-btn:hover { background: var(--surface-3); }
+.time-btn.active {
+  background: var(--strength);
+  border-color: var(--strength);
+  color: var(--strength-ink);
+}
+
+.focus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.focus-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.focus-btn:hover { background: var(--surface-3); }
+.focus-btn.active {
+  background: var(--surface-3);
+  border-color: var(--text);
+}
+.focus-btn strong { font-size: 0.86rem; font-weight: 700; }
+.focus-btn span { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; }
+
+.coach-warning {
+  background: var(--run-soft);
+  color: var(--run);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.warmup-list {
+  margin: 0;
+  padding: 10px 12px 10px 28px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coach-ex-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coach-ex-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.coach-ex-prescription {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.coach-ex-meta {
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.badge-overload-up {
+  background: var(--strength-soft);
+  color: var(--strength);
+}
+.badge-overload-reps {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--ok);
+}
+.badge-overload-deload {
+  background: var(--run-soft);
+  color: var(--run);
+}
+
+.wk-coach-bar {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 @media (max-width: 600px) {
   .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .kpi { padding: 11px; }
   .kpi-value { font-size: 1.12rem; }
   .form-grid { grid-template-columns: 1fr; }
+  .recovery-grid { grid-template-columns: repeat(2, 1fr); }
+  .time-grid { grid-template-columns: repeat(3, 1fr); }
+  .focus-grid { grid-template-columns: 1fr; }
 }
+
