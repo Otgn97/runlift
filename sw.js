@@ -1,4 +1,4 @@
-const CACHE_NAME = 'runlift-v4';
+const CACHE_NAME = 'runlift-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -30,10 +30,18 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Let browser natively handle HTTP Range streaming for looping <video> elements
+  if (
+    event.request.headers.has('range') ||
+    event.request.destination === 'video' ||
+    /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(event.request.url)
+  ) {
+    return;
+  }
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        if (res && res.ok) {
+        if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }

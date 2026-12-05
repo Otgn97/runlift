@@ -498,17 +498,44 @@ button { cursor: pointer; }
   overflow: hidden;
 }
 
+.video-loop,
 .photo-loop {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 16 / 10;
   background: #0f1318;
   overflow: hidden;
 }
 
+.exercise-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #0f1318;
+}
+
+.video-fallback-frames {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+
+.video-loop.video-fallback .exercise-video {
+  display: none;
+}
+
+.video-loop.video-fallback .video-fallback-frames {
+  display: block;
+}
+
+.video-loop.video-fallback .video-fallback-frames .frame-1 {
+  animation: photoFlip 2.2s steps(1, end) infinite;
+}
+
 .photo-single {
   width: 100%;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 16 / 10;
   object-fit: contain;
   background: #0f1318;
   display: block;
@@ -539,6 +566,7 @@ button { cursor: pointer; }
   position: absolute;
   left: 8px;
   top: 8px;
+  z-index: 2;
   padding: 3px 8px;
   border-radius: 6px;
   background: rgba(11, 13, 16, 0.78);

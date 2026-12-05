@@ -1,6 +1,6 @@
 /**
- * Curated strength exercise catalog with offline animated SVG movement demos
- * and customizable YouTube / GIF links.
+ * Curated strength exercise catalog with looping HTML5 MP4 video demonstrations,
+ * offline poster/frame fallback, and customizable YouTube / video links.
  */
 
 export const EXERCISE_CATEGORIES = [
@@ -11,6 +11,8 @@ export const EXERCISE_CATEGORIES = [
   'Corredores'
 ];
 
+const R2_VID_BASE = 'https://pub-585d42eb1aa64a67aedf483ec328d3fe.r2.dev/exercise-videos';
+
 export const EXERCISES = [
   {
     id: 'squat',
@@ -19,6 +21,7 @@ export const EXERCISES = [
     muscles: ['Cuádriceps', 'Glúteos', 'Core'],
     equipment: 'Barra',
     anim: 'squat',
+    videoUrl: './assets/exercises/squat.mp4',
     youtubeQuery: 'sentadilla con barra tecnica correcta',
     cues: [
       'Pies al ancho de los hombros, puntas ligeramente abiertas.',
@@ -34,6 +37,7 @@ export const EXERCISES = [
     muscles: ['Isquiotibiales', 'Glúteos', 'Espalda baja'],
     equipment: 'Barra',
     anim: 'hinge',
+    videoUrl: `${R2_VID_BASE}/male/smith-deadlift-deadlift-1.mp4`,
     youtubeQuery: 'peso muerto convencional tecnica correcta',
     cues: [
       'Barra pegada a las espinillas sobre la mitad del pie.',
@@ -49,6 +53,7 @@ export const EXERCISES = [
     muscles: ['Isquiotibiales', 'Glúteos'],
     equipment: 'Barra / Mancuernas',
     anim: 'hinge',
+    videoUrl: './assets/exercises/rdl.mp4',
     youtubeQuery: 'peso muerto rumano tecnica correcta',
     cues: [
       'Rodillas ligeramente flexionadas y fijas durante todo el recorrido.',
@@ -64,6 +69,7 @@ export const EXERCISES = [
     muscles: ['Cuádriceps', 'Glúteo medio', 'Estabilidad'],
     equipment: 'Mancuernas + Banco',
     anim: 'lunge',
+    videoUrl: `${R2_VID_BASE}/male/barbell-lunge.mp4`,
     youtubeQuery: 'sentadilla bulgara tecnica correcta',
     cues: [
       'Apoya el empeine trasero en un banco a la altura de la rodilla.',
@@ -79,6 +85,7 @@ export const EXERCISES = [
     muscles: ['Cuádriceps', 'Glúteos', 'Estabilidad'],
     equipment: 'Mancuernas',
     anim: 'lunge',
+    videoUrl: `${R2_VID_BASE}/male/dumbbell-lunge.mp4`,
     youtubeQuery: 'zancadas con mancuernas tecnica correcta',
     cues: [
       'Da un paso amplio manteniendo el tronco erguido y firme.',
@@ -94,6 +101,7 @@ export const EXERCISES = [
     muscles: ['Glúteos', 'Isquiotibiales'],
     equipment: 'Barra + Banco',
     anim: 'thrust',
+    videoUrl: './assets/exercises/hip-thrust.mp4',
     youtubeQuery: 'hip thrust tecnica correcta',
     cues: [
       'Apoya la zona inferior de los omóplatos en el banco.',
@@ -109,6 +117,7 @@ export const EXERCISES = [
     muscles: ['Gemelos', 'Sóleo', 'Tendón de Aquiles'],
     equipment: 'Escalón / Máquina',
     anim: 'calf',
+    videoUrl: './assets/exercises/calf-raise.mp4',
     youtubeQuery: 'elevacion de gemelos corredores tecnica',
     cues: [
       'Apoya el antepié en un escalón y baja el talón controladamente.',
@@ -124,6 +133,7 @@ export const EXERCISES = [
     muscles: ['Pectoral', 'Tríceps', 'Hombro anterior'],
     equipment: 'Barra + Banco',
     anim: 'bench',
+    videoUrl: `${R2_VID_BASE}/male/barbell-bench-press.mp4`,
     youtubeQuery: 'press de banca tecnica correcta',
     cues: [
       'Retrae y deprime las escápulas contra el banco, pies firmes en el suelo.',
@@ -139,6 +149,7 @@ export const EXERCISES = [
     muscles: ['Hombros', 'Tríceps', 'Core'],
     equipment: 'Barra / Mancuernas',
     anim: 'overhead',
+    videoUrl: './assets/exercises/overhead-press.mp4',
     youtubeQuery: 'press militar de pie tecnica correcta',
     cues: [
       'Aprieta glúteos y abdomen para evitar arquear la zona lumbar.',
@@ -154,6 +165,7 @@ export const EXERCISES = [
     muscles: ['Dorsal ancho', 'Bíceps', 'Espalda alta'],
     equipment: 'Barra fija',
     anim: 'pullup',
+    videoUrl: './assets/exercises/pull-up.mp4',
     youtubeQuery: 'dominadas tecnica correcta',
     cues: [
       'Inicia retrayendo y bajando los hombros (activación escapular).',
@@ -169,6 +181,7 @@ export const EXERCISES = [
     muscles: ['Dorsales', 'Romboides', 'Bíceps'],
     equipment: 'Barra',
     anim: 'row',
+    videoUrl: './assets/exercises/barbell-row.mp4',
     youtubeQuery: 'remo con barra tecnica correcta',
     cues: [
       'Inclina el torso unos 45° manteniendo la espalda totalmente neutra.',
@@ -184,6 +197,7 @@ export const EXERCISES = [
     muscles: ['Pectoral', 'Tríceps', 'Core'],
     equipment: 'Peso corporal',
     anim: 'bench',
+    videoUrl: `${R2_VID_BASE}/male/push-ups.mp4`,
     youtubeQuery: 'flexiones push ups tecnica correcta',
     cues: [
       'Cuerpo en línea recta de cabeza a talones, abdomen firme.',
@@ -198,6 +212,7 @@ export const EXERCISES = [
     muscles: ['Deltoides posterior', 'Manguito rotador'],
     equipment: 'Polea / Banda',
     anim: 'row',
+    videoUrl: `${R2_VID_BASE}/male/cable-rear-delt-row-with-rope.mp4`,
     youtubeQuery: 'face pull tecnica correcta',
     cues: [
       'Coloca la polea a la altura de la cara con agarre de cuerda.',
@@ -212,6 +227,7 @@ export const EXERCISES = [
     muscles: ['Bíceps', 'Antebrazo'],
     equipment: 'Mancuernas',
     anim: 'curl',
+    videoUrl: `${R2_VID_BASE}/male/dumbbell-biceps-curl.mp4`,
     youtubeQuery: 'curl de biceps mancuernas tecnica',
     cues: [
       'Codos pegados a los costados sin balancear el tronco.',
@@ -226,6 +242,7 @@ export const EXERCISES = [
     muscles: ['Abdomen profundo', 'Glúteos', 'Hombros'],
     equipment: 'Peso corporal',
     anim: 'plank',
+    videoUrl: `${R2_VID_BASE}/female/front-plank-female.mp4`,
     youtubeQuery: 'plancha abdominal tecnica correcta',
     cues: [
       'Codos debajo de los hombros y pelvis en ligera retroversión.',
@@ -241,6 +258,7 @@ export const EXERCISES = [
     muscles: ['Transverso abdominal', 'Estabilidad lumbar'],
     equipment: 'Peso corporal',
     anim: 'plank',
+    videoUrl: `${R2_VID_BASE}/male/45-degree-bycicle-twisting-crunch.mp4`,
     youtubeQuery: 'dead bug ejercicio core tecnica',
     cues: [
       'Tumbado boca arriba, mantén la zona lumbar pegada al suelo.',
@@ -278,25 +296,67 @@ export function extractYoutubeEmbedUrl(url) {
   return null;
 }
 
+function isDirectVideoFileUrl(url) {
+  return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(String(url || '').trim());
+}
+
 /**
- * Renders a real photographic 2-frame GIF-style loop (start <-> execution)
- * using local offline images from free-exercise-db, or a custom GIF URL.
+ * Renders a continuous looping HTML5 <video> for each exercise,
+ * with static phase inspection ('start' / 'end'), slow-motion ('slow'),
+ * custom video/GIF URL support, and automatic offline frame fallback.
  */
 export function renderExerciseDemo(exercise, customGifUrl = '', frameMode = 'loop') {
-  if (customGifUrl && customGifUrl.trim()) {
-    return `<img class="photo-single" src="${customGifUrl.trim()}" alt="${exercise.name}" loading="lazy" />`;
-  }
   const f0 = `./assets/exercises/${exercise.id}-0.jpg`;
   const f1 = `./assets/exercises/${exercise.id}-1.jpg`;
-  const modeClass =
-    frameMode === 'start' ? 'mode-start' : frameMode === 'end' ? 'mode-end' : 'mode-loop';
+  const custom = String(customGifUrl || '').trim();
+
+  if (custom) {
+    if (isDirectVideoFileUrl(custom)) {
+      const rate = frameMode === 'slow' ? '0.5' : '1';
+      return `
+        <div class="video-loop" aria-label="Vídeo en bucle de ${exercise.name}">
+          <video class="exercise-video" src="${custom}" poster="${f0}" data-playback-rate="${rate}" autoplay loop muted playsinline preload="metadata"></video>
+          <span class="photo-badge">${frameMode === 'slow' ? 'VÍDEO · 0.5× LENTO' : 'VÍDEO · BUCLE'}</span>
+        </div>`;
+    }
+    return `<img class="photo-single" src="${custom}" alt="${exercise.name}" loading="lazy" />`;
+  }
+
+  if (frameMode === 'start' || frameMode === 'end') {
+    const modeClass = frameMode === 'start' ? 'mode-start' : 'mode-end';
+    return `
+      <div class="photo-loop ${modeClass}" aria-label="Fase de ${exercise.name}">
+        <img class="photo-frame frame-0" src="${f0}" alt="${exercise.name} - posición inicial" />
+        <img class="photo-frame frame-1" src="${f1}" alt="${exercise.name} - ejecución" />
+        <span class="photo-badge">
+          ${frameMode === 'start' ? 'FASE 1 · INICIO' : 'FASE 2 · EJECUCIÓN'}
+        </span>
+      </div>`;
+  }
+
+  const videoSrc = exercise.videoUrl || '';
+  const rate = frameMode === 'slow' ? '0.5' : '1';
+
   return `
-    <div class="photo-loop ${modeClass}" aria-label="Demostración de ${exercise.name}">
-      <img class="photo-frame frame-0" src="${f0}" alt="${exercise.name} - posición inicial" />
-      <img class="photo-frame frame-1" src="${f1}" alt="${exercise.name} - ejecución" />
+    <div class="video-loop" aria-label="Vídeo en bucle de ${exercise.name}">
+      <video
+        class="exercise-video"
+        src="${videoSrc}"
+        poster="${f0}"
+        data-playback-rate="${rate}"
+        autoplay
+        loop
+        muted
+        playsinline
+        preload="metadata"
+        onerror="this.closest('.video-loop')?.classList.add('video-fallback')"
+      ></video>
+      <div class="video-fallback-frames" aria-hidden="true">
+        <img class="photo-frame frame-0" src="${f0}" alt="${exercise.name} - posición inicial" loading="lazy" />
+        <img class="photo-frame frame-1" src="${f1}" alt="${exercise.name} - ejecución" loading="lazy" />
+      </div>
       <span class="photo-badge">
-        ${frameMode === 'start' ? 'FASE 1 · INICIO' : frameMode === 'end' ? 'FASE 2 · EJECUCIÓN' : 'GIF · INICIO ↔ EJECUCIÓN'}
+        ${frameMode === 'slow' ? 'VÍDEO · 0.5× LENTO' : 'VÍDEO · BUCLE'}
       </span>
     </div>`;
 }
-
