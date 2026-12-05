@@ -128,11 +128,13 @@ test('YouTube embed parser extracts video IDs from watch, youtu.be, and shorts U
 
   const fs = await import('node:fs');
   for (const ex of EXERCISES) {
-    assert.ok(ex.videoUrl && ex.videoUrl.endsWith('.mp4'), `missing mp4 videoUrl for ${ex.id}`);
-    if (ex.videoUrl.startsWith('./assets/exercises/')) {
-      const mp4 = new URL(`../${ex.videoUrl.slice(2)}`, import.meta.url);
-      assert.ok(fs.existsSync(mp4), `missing local mp4 ${ex.videoUrl}`);
-    }
+    assert.equal(
+      ex.videoUrl,
+      `./assets/exercises/${ex.id}.mp4`,
+      `expected local mp4 videoUrl for ${ex.id}`
+    );
+    const mp4 = new URL(`../assets/exercises/${ex.id}.mp4`, import.meta.url);
+    assert.ok(fs.existsSync(mp4), `missing local mp4 ${ex.videoUrl}`);
   }
 
   const sq = getExerciseById('squat');

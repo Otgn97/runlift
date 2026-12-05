@@ -29,8 +29,6 @@ export function matchesExerciseCategory(exercise, category) {
  * videoUrl points to a local looping MP4; null means the demo falls back to
  * the animated start/end photo pair (./assets/exercises/<id>-0.jpg / -1.jpg).
  */
-const R2_VID_BASE = 'https://pub-585d42eb1aa64a67aedf483ec328d3fe.r2.dev/exercise-videos';
-
 export const EXERCISES = [
   {
     id: 'bench-press',
@@ -39,7 +37,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Pectoral', 'Tríceps', 'Hombro anterior'],
     equipment: 'Barra + Banco',
-    videoUrl: `${R2_VID_BASE}/male/barbell-bench-press.mp4`,
+    videoUrl: './assets/exercises/bench-press.mp4',
     youtubeQuery: 'press de banca tecnica correcta',
     cues: [
       'Retrae y deprime las escápulas contra el banco, pies firmes en el suelo.',
@@ -71,7 +69,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Pectoral superior', 'Hombro anterior', 'Tríceps'],
     equipment: 'Mancuernas + Banco',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-incline-bench-press.mp4`,
+    videoUrl: './assets/exercises/incline-dumbbell-press.mp4',
     youtubeQuery: 'press inclinado mancuernas tecnica',
     cues: [
       'Sube las mancuernas apoyándolas en los muslos al tumbarte.',
@@ -87,7 +85,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Pectoral', 'Tríceps', 'Core'],
     equipment: 'Peso corporal',
-    videoUrl: `${R2_VID_BASE}/male/push-ups.mp4`,
+    videoUrl: './assets/exercises/push-up.mp4',
     youtubeQuery: 'flexiones push ups tecnica correcta',
     cues: [
       'Cuerpo en línea recta de cabeza a talones, abdomen firme.',
@@ -118,7 +116,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Pectoral', 'Hombro anterior'],
     equipment: 'Mancuernas + Banco',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-fly.mp4`,
+    videoUrl: './assets/exercises/dumbbell-fly.mp4',
     youtubeQuery: 'aperturas con mancuernas tecnica',
     cues: [
       'Codos ligeramente flexionados y fijos durante todo el recorrido.',
@@ -134,7 +132,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Pectoral', 'Hombro anterior'],
     equipment: 'Polea',
-    videoUrl: `${R2_VID_BASE}/male/cable-standing-fly-crossover-fly.mp4`,
+    videoUrl: './assets/exercises/cable-crossover.mp4',
     youtubeQuery: 'cruce de poleas pecho tecnica',
     cues: [
       'Da un paso al frente con el torso ligeramente inclinado.',
@@ -165,7 +163,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Deltoides', 'Tríceps'],
     equipment: 'Mancuernas + Banco',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-bench-seated-press.mp4`,
+    videoUrl: './assets/exercises/seated-dumbbell-press.mp4',
     youtubeQuery: 'press hombro sentado mancuernas tecnica',
     cues: [
       'Respaldo casi vertical y espalda apoyada en todo momento.',
@@ -213,7 +211,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Dorsal ancho', 'Bíceps', 'Espalda media'],
     equipment: 'Barra fija',
-    videoUrl: `${R2_VID_BASE}/male/reverse-grip-pull-up.mp4`,
+    videoUrl: './assets/exercises/chin-up.mp4',
     youtubeQuery: 'dominadas supinas chin up tecnica',
     cues: [
       'Agarre con las palmas hacia ti, a la anchura de los hombros.',
@@ -261,7 +259,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Dorsal', 'Romboides', 'Bíceps'],
     equipment: 'Mancuernas',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-bent-over-row.mp4`,
+    videoUrl: './assets/exercises/dumbbell-row.mp4',
     youtubeQuery: 'remo con mancuernas inclinado tecnica',
     cues: [
       'Cadera atrás y torso inclinado con la espalda neutra.',
@@ -309,7 +307,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Espalda alta', 'Dorsal', 'Bíceps'],
     equipment: 'Correas / TRX',
-    videoUrl: `${R2_VID_BASE}/male/inverted-row-with-straps.mp4`,
+    videoUrl: './assets/exercises/inverted-row.mp4',
     youtubeQuery: 'remo invertido trx tecnica',
     cues: [
       'Cuerpo en tabla rígida de talones a cabeza.',
@@ -341,7 +339,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Deltoides posterior', 'Manguito rotador', 'Romboides'],
     equipment: 'Polea / Banda',
-    videoUrl: `${R2_VID_BASE}/male/cable-rear-delt-row-with-rope.mp4`,
+    videoUrl: './assets/exercises/face-pull.mp4',
     youtubeQuery: 'face pull tecnica correcta',
     cues: [
       'Coloca la polea a la altura de la cara con agarre de cuerda.',
@@ -372,7 +370,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Cuádriceps', 'Glúteos', 'Core'],
     equipment: 'Barra',
-    videoUrl: `${R2_VID_BASE}/male/barbell-front-chest-squat.mp4`,
+    videoUrl: './assets/exercises/front-squat.mp4',
     youtubeQuery: 'sentadilla frontal tecnica correcta',
     cues: [
       'Barra apoyada sobre los deltoides con codos altos.',
@@ -388,7 +386,7 @@ export const EXERCISES = [
     runner: true,
     muscles: ['Cuádriceps', 'Glúteos', 'Core'],
     equipment: 'Mancuerna / Kettlebell',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-goblet-squat.mp4`,
+    videoUrl: './assets/exercises/goblet-squat.mp4',
     youtubeQuery: 'sentadilla goblet tecnica correcta',
     cues: [
       'Sujeta la mancuerna pegada al pecho con ambas manos.',
@@ -404,7 +402,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Isquiotibiales', 'Glúteos', 'Espalda baja'],
     equipment: 'Barra',
-    videoUrl: `${R2_VID_BASE}/male/barbell-straight-leg-deadlift.mp4`,
+    videoUrl: './assets/exercises/deadlift.mp4',
     youtubeQuery: 'peso muerto convencional tecnica correcta',
     cues: [
       'Barra pegada a las espinillas sobre la mitad del pie.',
@@ -436,7 +434,7 @@ export const EXERCISES = [
     runner: true,
     muscles: ['Cuádriceps', 'Glúteo medio', 'Estabilidad'],
     equipment: 'Mancuernas + Banco',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-single-leg-squat.mp4`,
+    videoUrl: './assets/exercises/bulgarian-split-squat.mp4',
     youtubeQuery: 'sentadilla bulgara tecnica correcta',
     cues: [
       'Apoya el empeine trasero en un banco a la altura de la rodilla.',
@@ -452,7 +450,7 @@ export const EXERCISES = [
     runner: true,
     muscles: ['Cuádriceps', 'Glúteos', 'Estabilidad'],
     equipment: 'Mancuernas',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-lunge.mp4`,
+    videoUrl: './assets/exercises/lunge.mp4',
     youtubeQuery: 'zancadas con mancuernas tecnica correcta',
     cues: [
       'Da un paso amplio manteniendo el tronco erguido y firme.',
@@ -532,7 +530,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Cuádriceps'],
     equipment: 'Máquina',
-    videoUrl: `${R2_VID_BASE}/male/lever-leg-extension.mp4`,
+    videoUrl: './assets/exercises/leg-extension.mp4',
     youtubeQuery: 'extension de cuadriceps maquina tecnica',
     cues: [
       'Ajusta el eje de la máquina a la altura de la rodilla.',
@@ -547,7 +545,7 @@ export const EXERCISES = [
     runner: true,
     muscles: ['Isquiotibiales', 'Gemelos'],
     equipment: 'Máquina',
-    videoUrl: `${R2_VID_BASE}/male/lever-lying-leg-curl.mp4`,
+    videoUrl: './assets/exercises/lying-leg-curl.mp4',
     youtubeQuery: 'curl femoral tumbado tecnica',
     cues: [
       'Cadera pegada al banco durante todo el movimiento.',
@@ -577,7 +575,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Glúteos', 'Aductores', 'Cuádriceps'],
     equipment: 'Mancuerna',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-bar-grip-sumo-squat.mp4`,
+    videoUrl: './assets/exercises/sumo-squat.mp4',
     youtubeQuery: 'sentadilla sumo mancuerna tecnica',
     cues: [
       'Pies más abiertos que los hombros con las puntas hacia fuera.',
@@ -593,7 +591,7 @@ export const EXERCISES = [
     runner: true,
     muscles: ['Cuádriceps', 'Glúteos', 'Potencia'],
     equipment: 'Cajón / Banco',
-    videoUrl: `${R2_VID_BASE}/male/jump-step-up.mp4`,
+    videoUrl: './assets/exercises/jump-step-up.mp4',
     youtubeQuery: 'step up con salto pliometria corredores',
     cues: [
       'Apoya el pie completo sobre el cajón.',
@@ -609,7 +607,7 @@ export const EXERCISES = [
     runner: true,
     muscles: ['Glúteo medio', 'Estabilidad de cadera'],
     equipment: 'Banda elástica',
-    videoUrl: `${R2_VID_BASE}/male/band-hip-abduction.mp4`,
+    videoUrl: './assets/exercises/band-hip-abduction.mp4',
     youtubeQuery: 'abduccion de cadera con banda gluteo medio',
     cues: [
       'Banda por encima de las rodillas o en los tobillos.',
@@ -625,7 +623,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Glúteo mayor', 'Isquiotibiales'],
     equipment: 'Banda elástica',
-    videoUrl: `${R2_VID_BASE}/male/band-one-leg-kickback-bent-position.mp4`,
+    videoUrl: './assets/exercises/glute-kickback.mp4',
     youtubeQuery: 'patada de gluteo con banda tecnica',
     cues: [
       'Torso inclinado y abdomen firme, sin arquear la lumbar.',
@@ -640,7 +638,7 @@ export const EXERCISES = [
     runner: true,
     muscles: ['Gemelos', 'Sóleo', 'Tobillo'],
     equipment: 'Mancuerna + Escalón',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-single-leg-calf-raise.mp4`,
+    videoUrl: './assets/exercises/single-leg-calf-raise.mp4',
     youtubeQuery: 'elevacion gemelo una pierna corredores',
     cues: [
       'Apóyate en una pared para mantener el equilibrio.',
@@ -671,7 +669,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Bíceps', 'Antebrazo'],
     equipment: 'Mancuernas',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-biceps-curl.mp4`,
+    videoUrl: './assets/exercises/bicep-curl.mp4',
     youtubeQuery: 'curl de biceps mancuernas tecnica',
     cues: [
       'Codos pegados a los costados sin balancear el tronco.',
@@ -701,7 +699,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Bíceps', 'Braquial'],
     equipment: 'Barra EZ',
-    videoUrl: `${R2_VID_BASE}/male/ez-barbell-biceps-curl.mp4`,
+    videoUrl: './assets/exercises/ez-bar-curl.mp4',
     youtubeQuery: 'curl barra z tecnica',
     cues: [
       'Agarra la barra en la parte angulada para cuidar las muñecas.',
@@ -716,7 +714,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Braquial', 'Braquiorradial', 'Bíceps'],
     equipment: 'Mancuernas',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-cross-body-hammer-curl.mp4`,
+    videoUrl: './assets/exercises/hammer-curl.mp4',
     youtubeQuery: 'curl martillo cruzado tecnica',
     cues: [
       'Agarre neutro (palmas mirándose).',
@@ -746,7 +744,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Bíceps'],
     equipment: 'Mancuerna + Banco',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-concentration-curl.mp4`,
+    videoUrl: './assets/exercises/concentration-curl.mp4',
     youtubeQuery: 'curl concentrado tecnica',
     cues: [
       'Sentado, apoya el tríceps contra la cara interna del muslo.',
@@ -761,7 +759,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Bíceps', 'Braquial'],
     equipment: 'Máquina Scott',
-    videoUrl: `${R2_VID_BASE}/male/lever-preacher-curl.mp4`,
+    videoUrl: './assets/exercises/preacher-curl.mp4',
     youtubeQuery: 'curl predicador maquina tecnica',
     cues: [
       'Axilas pegadas al borde del cojín.',
@@ -776,7 +774,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Bíceps'],
     equipment: 'Polea baja',
-    videoUrl: `${R2_VID_BASE}/male/cable-one-arm-curl.mp4`,
+    videoUrl: './assets/exercises/cable-curl.mp4',
     youtubeQuery: 'curl polea una mano tecnica',
     cues: [
       'Colócate de frente a la polea con el codo junto al costado.',
@@ -791,7 +789,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Tríceps'],
     equipment: 'Polea alta',
-    videoUrl: `${R2_VID_BASE}/male/cable-pushdown-rope-attachment.mp4`,
+    videoUrl: './assets/exercises/triceps-pushdown.mp4',
     youtubeQuery: 'extension triceps polea cuerda tecnica',
     cues: [
       'Codos pegados al cuerpo y fijos.',
@@ -806,7 +804,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Tríceps (cabeza larga)'],
     equipment: 'Polea + Cuerda',
-    videoUrl: `${R2_VID_BASE}/male/cable-rope-high-pulley-overhead-triceps-extension.mp4`,
+    videoUrl: './assets/exercises/overhead-triceps-extension.mp4',
     youtubeQuery: 'extension triceps sobre la cabeza polea tecnica',
     cues: [
       'De espaldas a la polea, cuerda detrás de la cabeza.',
@@ -851,7 +849,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Tríceps'],
     equipment: 'Mancuerna',
-    videoUrl: `${R2_VID_BASE}/male/dumbbell-kickback.mp4`,
+    videoUrl: './assets/exercises/dumbbell-kickback.mp4',
     youtubeQuery: 'patada de triceps mancuerna tecnica',
     cues: [
       'Torso inclinado y brazo pegado al costado, paralelo al suelo.',
@@ -866,7 +864,7 @@ export const EXERCISES = [
     runner: false,
     muscles: ['Tríceps', 'Hombro anterior'],
     equipment: 'Banco',
-    videoUrl: `${R2_VID_BASE}/male/bench-dips.mp4`,
+    videoUrl: './assets/exercises/bench-dips.mp4',
     youtubeQuery: 'fondos de triceps en banco tecnica',
     cues: [
       'Manos en el borde del banco y espalda pegada a él.',
@@ -896,7 +894,7 @@ export const EXERCISES = [
     runner: true,
     muscles: ['Abdomen profundo', 'Glúteos', 'Hombros'],
     equipment: 'Peso corporal',
-    videoUrl: `${R2_VID_BASE}/female/front-plank-female.mp4`,
+    videoUrl: './assets/exercises/plank.mp4',
     youtubeQuery: 'plancha abdominal tecnica correcta',
     cues: [
       'Codos debajo de los hombros y pelvis en ligera retroversión.',
@@ -912,7 +910,7 @@ export const EXERCISES = [
     runner: true,
     muscles: ['Transverso abdominal', 'Estabilidad lumbar'],
     equipment: 'Peso corporal',
-    videoUrl: `${R2_VID_BASE}/male/45-degree-bycicle-twisting-crunch.mp4`,
+    videoUrl: './assets/exercises/dead-bug.mp4',
     youtubeQuery: 'dead bug ejercicio core tecnica',
     cues: [
       'Tumbado boca arriba, mantén la zona lumbar pegada al suelo.',
@@ -959,7 +957,7 @@ function isDirectVideoFileUrl(url) {
  * with static phase inspection ('start' / 'end'), slow-motion ('slow'),
  * custom video/GIF URL support, and automatic offline frame fallback.
  */
-export function renderExerciseDemo(exercise, customGifUrl = '', frameMode = 'loop') {
+export function renderExerciseDemo(exercise, customGifUrl = '', frameMode = 'loop', eager = false) {
   const f0 = `./assets/exercises/${exercise.id}-0.jpg`;
   const f1 = `./assets/exercises/${exercise.id}-1.jpg`;
   const custom = String(customGifUrl || '').trim();
@@ -1001,8 +999,12 @@ export function renderExerciseDemo(exercise, customGifUrl = '', frameMode = 'loo
       </div>`;
   }
 
-  // preload="none" + no native autoplay: with 50+ exercises in the catalog grid,
-  // videos only download/play when they scroll into view (syncExerciseVideos in app.js).
+  // In the catalog grid (eager=false), use preload="none" + IntersectionObserver;
+  // in the detail modal (eager=true), start playing immediately.
+  const playbackAttrs = eager
+    ? 'autoplay preload="auto"'
+    : 'data-lazy-play="true" preload="none"';
+
   return `
     <div class="video-loop" aria-label="Vídeo en bucle de ${exercise.name}">
       <video
@@ -1010,11 +1012,10 @@ export function renderExerciseDemo(exercise, customGifUrl = '', frameMode = 'loo
         src="${videoSrc}"
         poster="${f0}"
         data-playback-rate="${rate}"
-        data-lazy-play="true"
+        ${playbackAttrs}
         loop
         muted
         playsinline
-        preload="none"
         onerror="this.closest('.video-loop')?.classList.add('video-fallback')"
       ></video>
       <div class="video-fallback-frames" aria-hidden="true">

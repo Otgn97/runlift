@@ -1,4 +1,4 @@
-const CACHE_NAME = 'runlift-v7';
+const CACHE_NAME = 'runlift-v8';
 const ASSETS = [
   './',
   './index.html',

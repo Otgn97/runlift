@@ -1299,7 +1299,7 @@ function renderExerciseModal() {
         </div>
 
         <div class="demo-stage" style="border-radius:12px;margin-bottom:10px;">
-          ${renderExerciseDemo(ex, custom.customGifUrl || '', ui.demoFrameMode)}
+          ${renderExerciseDemo(ex, custom.customGifUrl || '', ui.demoFrameMode, true)}
         </div>
 
         ${
@@ -1423,6 +1423,7 @@ function syncExerciseVideos(root) {
       : null;
 
   videos.forEach((vid) => {
+    vid.loop = true;
     vid.muted = true;
     vid.defaultMuted = true;
     vid.playsInline = true;
@@ -1435,8 +1436,13 @@ function syncExerciseVideos(root) {
       },
       { once: true }
     );
-    if (exerciseVideoObserver) exerciseVideoObserver.observe(vid);
-    else startExerciseVideo(vid);
+    // Guarantee continuous looping even on browsers where native `loop` stalls
+    vid.addEventListener('ended', () => {
+      vid.currentTime = 0;
+      startExerciseVideo(vid);
+    });
+    if (vid.hasAttribute('autoplay') || !exerciseVideoObserver) startExerciseVideo(vid);
+    else exerciseVideoObserver.observe(vid);
   });
 }
 

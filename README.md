@@ -25,11 +25,10 @@ metadatos de sobrecarga progresiva para el Coach:
 
 El filtro **Corredores** muestra los ejercicios marcados como específicos para running (`runner: true`).
 
-Todos los ejercicios (57/57) reproducen un **vídeo HTML5 MP4 en bucle** (23 incluidos localmente en `assets/exercises/<id>.mp4` y 34 servidos desde R2 con carga diferida). Si en algún momento no hay conexión para un vídeo remoto, la app muestra automáticamente el respaldo de las dos fotos locales.
+Todos los ejercicios (57/57) reproducen un **vídeo HTML5 MP4 local en bucle continuo** (`assets/exercises/<id>.mp4`), 100 % offline y sin depender de servidores externos.
 
 ## Créditos de medios
 
 - Vídeos locales en bucle (23): [workout-free-videos](https://github.com/namnq/workout-free-videos) (CC0-1.0 / dominio público).
+- Vídeos locales en bucle (34): ExerciseDB MP4 loops (`HayeMonie/exercises-assets`).
 - Fotos de inicio/final: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense / dominio público).
-- Vídeos en bucle remotos (34): [free-exercise-db-with-videos](https://github.com/harshvishu/free-exercise-db-with-videos)
-  (metadatos MIT; consulta su sección de créditos sobre la procedencia de los vídeos).
