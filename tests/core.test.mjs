@@ -109,7 +109,7 @@ test('JSON backup export and import round-trips without data loss', () => {
 });
 
 test('YouTube embed parser extracts video IDs from watch, youtu.be, and shorts URLs', async () => {
-  const { extractYoutubeEmbedUrl, renderExerciseDemo, getExerciseById } = await import(
+  const { extractYoutubeEmbedUrl, renderExerciseDemo, getExerciseById, EXERCISES } = await import(
     '../src/modules/exercises.js'
   );
   assert.equal(
@@ -126,10 +126,22 @@ test('YouTube embed parser extracts video IDs from watch, youtu.be, and shorts U
   );
   assert.equal(extractYoutubeEmbedUrl('https://www.youtube.com/results?search_query=squat'), null);
 
+  for (const ex of EXERCISES) {
+    assert.ok(ex.videoUrl && ex.videoUrl.endsWith('.mp4'), `missing mp4 videoUrl for ${ex.id}`);
+  }
+
   const sq = getExerciseById('squat');
   const html = renderExerciseDemo(sq, '', 'loop');
+  assert.ok(html.includes('<video'));
+  assert.ok(html.includes('autoplay'));
+  assert.ok(html.includes('loop'));
+  assert.ok(html.includes('muted'));
+  assert.ok(html.includes('playsinline'));
+  assert.ok(html.includes('./assets/exercises/squat.mp4'));
   assert.ok(html.includes('./assets/exercises/squat-0.jpg'));
-  assert.ok(html.includes('./assets/exercises/squat-1.jpg'));
+
+  const slowHtml = renderExerciseDemo(sq, '', 'slow');
+  assert.ok(slowHtml.includes('data-playback-rate="0.5"'));
 });
 
 test('coach analyzes yesterday workout and recommends complementary fresh muscles', async () => {

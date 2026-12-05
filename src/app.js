@@ -1074,7 +1074,7 @@ function renderExercisesTab() {
       <div class="card-header">
         <div>
           <h2 class="card-title">Catálogo de Ejercicios</h2>
-          <p class="card-sub">Demostración visual animada offline + enlace de vídeo en YouTube</p>
+          <p class="card-sub">Vídeo en bucle continuo + cámara lenta + enlace técnico a YouTube</p>
         </div>
       </div>
       <div class="stack">
@@ -1290,11 +1290,16 @@ function renderExerciseModal() {
         </div>
 
         ${
-          !custom.customGifUrl
+          !custom.customGifUrl || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(custom.customGifUrl)
             ? `<div class="row" style="margin-bottom:14px;">
-                <button class="btn btn-sm ${ui.demoFrameMode === 'loop' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="loop">▶ Bucle GIF</button>
-                <button class="btn btn-sm ${ui.demoFrameMode === 'start' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="start">Fase 1 (Inicio)</button>
-                <button class="btn btn-sm ${ui.demoFrameMode === 'end' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="end">Fase 2 (Final)</button>
+                <button class="btn btn-sm ${ui.demoFrameMode === 'loop' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="loop">▶ Vídeo bucle</button>
+                <button class="btn btn-sm ${ui.demoFrameMode === 'slow' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="slow">0.5× Lento</button>
+                ${
+                  !custom.customGifUrl
+                    ? `<button class="btn btn-sm ${ui.demoFrameMode === 'start' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="start">Fase 1</button>
+                       <button class="btn btn-sm ${ui.demoFrameMode === 'end' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="end">Fase 2</button>`
+                    : ''
+                }
               </div>`
             : ''
         }
@@ -1333,8 +1338,8 @@ function renderExerciseModal() {
               <input id="custom-yt-input" class="input" type="url" placeholder="https://www.youtube.com/watch?v=..." value="${esc(custom.youtubeUrl || '')}" />
             </div>
             <div class="field">
-              <label for="custom-gif-input">URL de GIF personalizado (opcional)</label>
-              <input id="custom-gif-input" class="input" type="url" placeholder="https://.../ejercicio.gif" value="${esc(custom.customGifUrl || '')}" />
+              <label for="custom-gif-input">URL de vídeo en bucle (.mp4 / .webm) o GIF personalizado (opcional)</label>
+              <input id="custom-gif-input" class="input" type="url" placeholder="https://.../ejercicio.mp4" value="${esc(custom.customGifUrl || '')}" />
             </div>
             <button class="btn btn-sm" data-action="save-custom-media" data-id="${ex.id}">Guardar enlaces personalizados</button>
           </div>
@@ -1376,6 +1381,26 @@ function renderPlanModal() {
       </div>
     </div>
   `;
+}
+
+function syncExerciseVideos(root) {
+  const videos = root.querySelectorAll('video.exercise-video');
+  videos.forEach((vid) => {
+    vid.muted = true;
+    vid.defaultMuted = true;
+    vid.playsInline = true;
+    const rate = Number(vid.dataset.playbackRate) || 1;
+    vid.playbackRate = rate;
+    vid.addEventListener(
+      'loadedmetadata',
+      () => {
+        vid.playbackRate = rate;
+      },
+      { once: true }
+    );
+    const p = vid.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  });
 }
 
 /* ==================== MAIN RENDER ==================== */
@@ -1452,6 +1477,8 @@ function render() {
     ${renderPlanModal()}
     ${ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : ''}
   `;
+
+  syncExerciseVideos(root);
 }
 
 /* ==================== EVENT DELEGATION ==================== */
