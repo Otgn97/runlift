@@ -1289,7 +1289,7 @@ function renderExerciseModal() {
 
   return `
     <div class="modal-backdrop" data-action="close-modal">
-      <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(ex.name)}" onclick="event.stopPropagation()">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(ex.name)}">
         <div class="card-header">
           <div>
             <h2 class="card-title">${esc(ex.name)}</h2>
@@ -1366,7 +1366,7 @@ function renderPlanModal() {
   if (!ui.showPlanModal) return '';
   return `
     <div class="modal-backdrop" data-action="close-plan-modal">
-      <div class="modal" role="dialog" aria-modal="true" aria-label="Planificar sesión" onclick="event.stopPropagation()">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Planificar sesión">
         <div class="card-header">
           <h2 class="card-title">Planificar para ${ui.selectedDate}</h2>
           <button class="btn btn-sm" data-action="close-plan-modal">Cerrar</button>
@@ -1520,10 +1520,21 @@ function render() {
 
 /* ==================== EVENT DELEGATION ==================== */
 
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || (!ui.modalExerciseId && !ui.showPlanModal)) return;
+  ui.modalExerciseId = null;
+  ui.showPlanModal = false;
+  render();
+});
+
 document.addEventListener('click', (e) => {
   const target = e.target.closest('[data-action]');
   if (!target) return;
   const action = target.dataset.action;
+
+  // Clicks inside a modal bubble up to its backdrop; only close when the
+  // backdrop itself (the dimmed area outside the dialog) was clicked.
+  if (target.classList.contains('modal-backdrop') && e.target !== target) return;
 
   switch (action) {
     case 'nav':
