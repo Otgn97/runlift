@@ -12,14 +12,12 @@
 5. [x] **Pruebas, empaquetado de preview y verificación final**
    - `node --test tests/*.test.mjs` (5/5 pass, 0 fallos)
    - `node scripts/bundle-preview.mjs` → artefacto interactivo `runlift.html`
-6. [x] **Catálogo ampliado + vídeos MP4 en bucle (57/57)**
+6. [x] **Catálogo ampliado + vídeos MP4 locales en bucle (57/57)**
    - 57 ejercicios: Empuje (10), Tracción (10), Piernas y glúteo (20), Brazos (15), Core (2); filtro «Corredores».
-   - 57/57 ejercicios con vídeo HTML5 MP4 en bucle (23 locales CC0-1.0 en `assets/exercises/` + 34 verificados en R2), con respaldo automático de fotos inicio/final offline.
-   - Vídeos con carga diferida (`IntersectionObserver` + `preload="none"`).
+   - **57/57 ejercicios con vídeo HTML5 MP4 local en bucle** en `assets/exercises/<id>.mp4` (100 % offline, cero URLs externas, ~12 MB total).
+   - Bucle reforzado (`loop` + listener `ended`), carga diferida (`IntersectionObserver` + `preload="none"`) en cuadrícula y carga inmediata (`autoplay`) en modal técnico.
    - Coach: metadatos de sobrecarga para todos los ejercicios, más rotación de accesorios y enfoque «Brazos».
-   - Verificación: `node --test tests/*.test.mjs` (11/11 pass) + pruebas manuales en navegador.
+   - Verificación: `node --test tests/*.test.mjs` (11/11 pass) + pruebas en navegador (57/57 vídeos cargados sin fallback GIF).
 
-## Pendiente (opcional)
-- [ ] (Opcional) Si se quieren guardar también los otros 34 vídeos en local dentro del repo para uso 100 % sin conexión en esos ejercicios, ejecutar `node scripts/fetch-exercise-videos.mjs`.
 
 
