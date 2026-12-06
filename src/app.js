@@ -53,6 +53,19 @@ const esc = (s) =>
 
 const DOW_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
+const ICONS = {
+  sun: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+  moon: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  arrowLeft: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  arrowRight: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+  external: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+  close: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  refresh: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>',
+  minus: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  check: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+  play: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>'
+};
+
 let state = loadState();
 let ui = {
   tab: 'calendar', // 'calendar' | 'coach' | 'strength' | 'running' | 'exercises' | 'progress'
@@ -100,7 +113,7 @@ function persist() {
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.theme || 'dark');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', state.theme === 'light' ? '#f4f6f9' : '#0b0d10');
+  if (meta) meta.setAttribute('content', state.theme === 'light' ? '#f3f2ee' : '#090b0e');
 }
 
 function showToast(msg) {
@@ -369,11 +382,11 @@ function renderCalendarTab() {
 
   return `
     <section class="kpi-grid" aria-label="Resumen semanal">
-      <div class="kpi">
+      <div class="kpi kpi-run">
         <div class="kpi-label">Running semana</div>
         <div class="kpi-value run mono">${wk.runKm.toFixed(1)} km</div>
       </div>
-      <div class="kpi">
+      <div class="kpi kpi-strength">
         <div class="kpi-label">Fuerza semana</div>
         <div class="kpi-value strength mono">${wk.strengthKg.toLocaleString('es-ES')} kg</div>
       </div>
@@ -388,13 +401,13 @@ function renderCalendarTab() {
         <div>
           <span class="badge badge-strength">Entrenador Personal · ${ui.selectedDate === todayISO() ? 'Hoy' : ui.selectedDate}</span>
         </div>
-        <button class="btn btn-sm" data-action="open-coach-for-day" data-date="${ui.selectedDate}">Personalizar →</button>
+        <button class="btn btn-sm" data-action="open-coach-for-day" data-date="${ui.selectedDate}">Personalizar ${ICONS.arrowRight}</button>
       </div>
       <div class="coach-recap">${esc(coachCtx.yesterdayRecap)}</div>
       <h2 class="coach-headline">${esc(coachCtx.headline)}</h2>
       <p class="coach-rationale">${esc(coachCtx.rationale)}</p>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn btn-strength" style="flex:1;" data-action="coach-quick-generate" data-date="${ui.selectedDate}" data-mins="${coachCtx.recommendedMinutes}">
+      <div class="action-row">
+        <button class="btn btn-strength btn-grow" data-action="coach-quick-generate" data-date="${ui.selectedDate}" data-mins="${coachCtx.recommendedMinutes}">
           Crear sesión recomendada (${coachCtx.recommendedMinutes} min)
         </button>
       </div>
@@ -407,9 +420,9 @@ function renderCalendarTab() {
           <p class="card-sub">Toca un día para ver o planificar entrenamientos</p>
         </div>
         <div class="row">
-          <button class="btn btn-sm" data-action="prev-week" aria-label="Semana anterior">←</button>
+          <button class="btn btn-sm btn-icon" data-action="prev-week" aria-label="Semana anterior">${ICONS.arrowLeft}</button>
           <button class="btn btn-sm" data-action="today-week">Hoy</button>
-          <button class="btn btn-sm" data-action="next-week" aria-label="Semana siguiente">→</button>
+          <button class="btn btn-sm btn-icon" data-action="next-week" aria-label="Semana siguiente">${ICONS.arrowRight}</button>
         </div>
       </div>
       <div class="week-strip">${stripHtml}</div>
@@ -431,20 +444,22 @@ function renderCalendarTab() {
                 .map(
                   (p) => `
               <div class="list-item">
-                <div>
-                  <span class="badge ${p.kind === 'running' ? 'badge-run' : 'badge-strength'}">
-                    ${p.kind === 'running' ? 'Running' : 'Fuerza'}
-                  </span>
-                  <strong style="margin-left:8px;${p.completed ? 'text-decoration:line-through;opacity:0.65;' : ''}">
-                    ${esc(p.title)}
-                  </strong>
-                  ${p.targetKm ? `<span class="card-sub" style="margin-left:6px;">(${p.targetKm} km)</span>` : ''}
+                <div class="list-item-main">
+                  <div class="list-item-head">
+                    <span class="badge ${p.kind === 'running' ? 'badge-run' : 'badge-strength'}">
+                      ${p.kind === 'running' ? 'Running' : 'Fuerza'}
+                    </span>
+                    <strong class="list-item-title ${p.completed ? 'is-done' : ''}">
+                      ${esc(p.title)}
+                    </strong>
+                    ${p.targetKm ? `<span class="card-sub mono">(${p.targetKm} km)</span>` : ''}
+                  </div>
                 </div>
-                <div class="row">
+                <div class="list-item-actions">
                   <button class="btn btn-sm" data-action="toggle-plan" data-id="${p.id}">
-                    ${p.completed ? 'Hecho ✓' : 'Completar'}
+                    ${p.completed ? `Hecho ${ICONS.check}` : 'Completar'}
                   </button>
-                  <button class="btn btn-sm btn-ghost" data-action="delete-plan" data-id="${p.id}" aria-label="Eliminar">✕</button>
+                  <button class="btn btn-sm btn-icon btn-ghost" data-action="delete-plan" data-id="${p.id}" aria-label="Eliminar">${ICONS.close}</button>
                 </div>
               </div>`
                 )
@@ -456,9 +471,11 @@ function renderCalendarTab() {
           .map(
             (r) => `
           <div class="list-item">
-            <div>
-              <span class="badge badge-run">Running</span>
-              <strong style="margin-left:8px;">${esc(r.title || 'Carrera')}</strong>
+            <div class="list-item-main">
+              <div class="list-item-head">
+                <span class="badge badge-run">Running</span>
+                <strong class="list-item-title">${esc(r.title || 'Carrera')}</strong>
+              </div>
               <div class="card-sub mono">${r.distanceKm} km · ${formatDuration(r.durationSec)} · ${formatPace(calculatePaceSecondsPerKm(r.distanceKm, r.durationSec))}</div>
             </div>
             <span class="badge badge-neutral">Registrado</span>
@@ -470,9 +487,11 @@ function renderCalendarTab() {
           .map(
             (s) => `
           <div class="list-item">
-            <div>
-              <span class="badge badge-strength">Fuerza</span>
-              <strong style="margin-left:8px;">${esc(s.title)}</strong>
+            <div class="list-item-main">
+              <div class="list-item-head">
+                <span class="badge badge-strength">Fuerza</span>
+                <strong class="list-item-title">${esc(s.title)}</strong>
+              </div>
               <div class="card-sub mono">${s.exercises.length} ejercicios · ${calculateSessionVolumeKg(s).toLocaleString('es-ES')} kg</div>
             </div>
             <span class="badge badge-neutral">Registrado</span>
@@ -487,9 +506,9 @@ function renderCalendarTab() {
         }
       </div>
 
-      <div class="row" style="margin-top:14px;">
-        <button class="btn btn-strength" style="flex:1;" data-action="quick-strength">Iniciar fuerza</button>
-        <button class="btn btn-run" style="flex:1;" data-action="quick-run">Registrar running</button>
+      <div class="action-row">
+        <button class="btn btn-strength btn-grow" data-action="quick-strength">Iniciar fuerza</button>
+        <button class="btn btn-run btn-grow" data-action="quick-run">Registrar running</button>
       </div>
     </section>
   `;
@@ -548,8 +567,9 @@ function renderCoachTab() {
         ${esc(ctx.yesterdayRecap)}
         ${
           ctx.todayCompletedCount > 0 && ui.coachTargetDate === today
-            ? `<div style="margin-top:6px;color:var(--ok);font-weight:700;">
-                ✓ Ya has registrado ${ctx.todayCompletedCount} sesión hoy. Pulsa «Mañana» arriba para ver qué te toca mañana según el entreno de hoy.
+            ? `<div class="coach-today-done">
+                ${ICONS.check}
+                <span>Ya has registrado ${ctx.todayCompletedCount} sesión hoy. Pulsa «Mañana» arriba para ver qué te toca mañana según el entreno de hoy.</span>
               </div>`
             : ''
         }
@@ -587,7 +607,7 @@ function renderCoachTab() {
           </div>
         </div>
 
-        <div class="field" style="margin-top:4px;">
+        <div class="field">
           <label>2. ¿Qué quieres entrenar?</label>
           <div class="focus-grid">
             ${COACH_FOCUS_OPTIONS.map(
@@ -600,7 +620,7 @@ function renderCoachTab() {
           </div>
         </div>
 
-        <div class="form-grid" style="margin-top:4px;">
+        <div class="form-grid">
           <div class="field">
             <label for="coach-goal-select">3. Método de progresión</label>
             <select id="coach-goal-select" class="select">
@@ -636,13 +656,13 @@ function renderCoachTab() {
 
       <div class="stack">
         <div>
-          <div class="kpi-label" style="margin-bottom:6px;">Calentamiento específico (5 min)</div>
+          <div class="section-label">Calentamiento específico (5 min)</div>
           <ul class="warmup-list">
             ${plan.warmupSteps.map((step) => `<li>${esc(step)}</li>`).join('')}
           </ul>
         </div>
 
-        <div class="kpi-label" style="margin-top:4px;">Bloque principal · Sobrecarga Progresiva</div>
+        <div class="section-label">Bloque principal · Sobrecarga Progresiva</div>
 
         ${plan.exercises
           .map((item, idx) => {
@@ -654,8 +674,8 @@ function renderCoachTab() {
               <div class="coach-ex-item">
                 <div class="coach-ex-top">
                   <div>
-                    <span class="mono" style="color:var(--text-muted);font-weight:700;font-size:0.8rem;">0${idx + 1}</span>
-                    <strong style="margin-left:6px;font-size:0.95rem;">${esc(item.name)}</strong>
+                    <span class="mono coach-ex-index">${String(idx + 1).padStart(2, '0')}</span>
+                    <strong class="coach-ex-name">${esc(item.name)}</strong>
                     <div class="card-sub">${esc(item.category)} · ${esc(item.equipment)}</div>
                   </div>
                   <span class="badge ${overloadBadgeClass(p.progressionType)}">${esc(p.badgeText)}</span>
@@ -674,20 +694,20 @@ function renderCoachTab() {
 
                 <div class="row">
                   <button class="btn btn-sm" data-action="open-ex-modal" data-id="${item.exerciseId}">Ver técnica</button>
-                  <button class="btn btn-sm" data-action="coach-swap-ex" data-idx="${idx}">Cambiar variante ↻</button>
+                  <button class="btn btn-sm" data-action="coach-swap-ex" data-idx="${idx}">Cambiar variante ${ICONS.refresh}</button>
                 </div>
               </div>`;
           })
           .join('')}
       </div>
 
-      <div class="stack" style="margin-top:16px;">
+      <div class="stack section-gap">
         <button class="btn btn-strength" data-action="coach-start-workout">
           Empezar entrenamiento ahora (${plan.exercises.length} ejercicios)
         </button>
         <div class="row">
-          <button class="btn" style="flex:1;" data-action="coach-save-routine">Guardar en mis rutinas</button>
-          <button class="btn" style="flex:1;" data-action="coach-schedule-plan">Planificar para ${plan.date}</button>
+          <button class="btn btn-grow" data-action="coach-save-routine">Guardar en mis rutinas</button>
+          <button class="btn btn-grow" data-action="coach-schedule-plan">Planificar para ${plan.date}</button>
         </div>
       </div>
     </section>
@@ -718,13 +738,13 @@ function renderCoachTab() {
                       ? ` · +${r.weightDelta} kg desde inicio`
                       : '';
                   return `
-                    <div class="list-item" style="align-items:flex-start;">
-                      <div>
-                        <strong>${esc(r.name)}</strong>
+                    <div class="list-item list-item-top">
+                      <div class="list-item-main">
+                        <strong class="list-item-title">${esc(r.name)}</strong>
                         <div class="card-sub mono">
                           ${r.timesTrained} ${r.timesTrained === 1 ? 'sesión' : 'sesiones'} · Última: ${lastStr}${deltaTag}
                         </div>
-                        <div class="card-sub mono" style="margin-top:2px;color:var(--text);">
+                        <div class="card-sub mono coach-next-goal">
                           Próximo objetivo: <strong>${nextStr}</strong>
                         </div>
                       </div>
@@ -745,6 +765,13 @@ function renderStrengthTab() {
   if (ui.activeWorkout) {
     const w = ui.activeWorkout;
     const vol = calculateSessionVolumeKg(w);
+    const totalSets = w.exercises.reduce((sum, ex) => sum + ex.sets.length, 0);
+    const completedSets = w.exercises.reduce(
+      (sum, ex) => sum + ex.sets.filter((s) => s.done).length,
+      0
+    );
+    const progressPct = totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
+
     return `
       <section class="timer-bar" aria-label="Temporizador de descanso manual">
         <div>
@@ -757,7 +784,7 @@ function renderStrengthTab() {
           <button class="btn btn-sm ${ui.timerPreset === 120 ? 'btn-strength' : ''}" data-action="timer-preset" data-sec="120">2m</button>
           <button class="btn btn-sm ${ui.timerPreset === 180 ? 'btn-strength' : ''}" data-action="timer-preset" data-sec="180">3m</button>
           <button class="btn btn-sm btn-run" data-action="timer-toggle">${ui.timerRunning ? 'Pausar' : 'Iniciar'}</button>
-          <button class="btn btn-sm" data-action="timer-reset">↻</button>
+          <button class="btn btn-sm btn-icon" data-action="timer-reset" aria-label="Reiniciar temporizador">${ICONS.refresh}</button>
         </div>
       </section>
 
@@ -770,6 +797,16 @@ function renderStrengthTab() {
           <div class="row">
             <button class="btn btn-sm btn-danger" data-action="cancel-workout">Cancelar</button>
             <button class="btn btn-sm btn-strength" data-action="finish-workout">Guardar sesión</button>
+          </div>
+        </div>
+
+        <div class="wk-progress-wrap" aria-label="Progreso de series completadas">
+          <div class="wk-progress-meta mono">
+            <span>Series completadas</span>
+            <span>${completedSets}/${totalSets} (${progressPct}%)</span>
+          </div>
+          <div class="wk-progress-track">
+            <div class="wk-progress-fill" style="width:${progressPct}%;"></div>
           </div>
         </div>
 
@@ -795,20 +832,18 @@ function renderStrengthTab() {
                     Number(s.reps) !== Number(prog.targetReps))
               );
               return `
-            <div class="card" style="background:var(--surface-2);box-shadow:none;">
+            <article class="wk-ex-card">
               <div class="row">
-                <div>
-                  <strong>${esc(ex.name)}</strong>
-                </div>
+                <strong class="wk-ex-title">${esc(ex.name)}</strong>
                 <div class="row">
                   <button class="btn btn-sm" data-action="open-ex-modal" data-id="${ex.exerciseId}">Ver técnica</button>
-                  <button class="btn btn-sm btn-ghost" data-action="remove-wk-ex" data-idx="${exIdx}">✕</button>
+                  <button class="btn btn-sm btn-icon btn-ghost" data-action="remove-wk-ex" data-idx="${exIdx}" aria-label="Quitar ejercicio">${ICONS.close}</button>
                 </div>
               </div>
               <div class="wk-coach-bar">
-                <div>
-                  <span class="badge ${overloadBadgeClass(prog.progressionType)}" style="margin-right:6px;">${esc(prog.badgeText)}</span>
-                  <span class="mono">${esc(prog.lastSummary)} → Meta hoy: <strong>${targetSummary}</strong></span>
+                <div class="wk-coach-info">
+                  <span class="badge ${overloadBadgeClass(prog.progressionType)}">${esc(prog.badgeText)}</span>
+                  <span class="mono">${esc(prog.lastSummary)} ${ICONS.arrowRight} Meta hoy: <strong>${targetSummary}</strong></span>
                 </div>
                 ${
                   prog.hasHistory && hasMismatch
@@ -824,33 +859,33 @@ function renderStrengthTab() {
                   ${ex.sets
                     .map(
                       (set, setIdx) => `
-                    <tr>
-                      <td class="mono" style="color:var(--text-muted);font-weight:700;">#${setIdx + 1}</td>
-                      <td><input class="set-input" type="number" min="0" step="0.5" value="${set.weightKg}" data-wk-input="weightKg" data-ex="${exIdx}" data-set="${setIdx}" aria-label="Peso kg" /></td>
-                      <td><input class="set-input" type="number" min="0" step="1" value="${set.reps}" data-wk-input="reps" data-ex="${exIdx}" data-set="${setIdx}" aria-label="Repeticiones" /></td>
+                    <tr class="${set.done ? 'set-row is-done' : 'set-row'}">
+                      <td class="mono set-num">#${setIdx + 1}</td>
+                      <td><input class="set-input" type="number" inputmode="decimal" min="0" step="0.5" value="${set.weightKg}" data-wk-input="weightKg" data-ex="${exIdx}" data-set="${setIdx}" aria-label="Peso kg" /></td>
+                      <td><input class="set-input" type="number" inputmode="numeric" min="0" step="1" value="${set.reps}" data-wk-input="reps" data-ex="${exIdx}" data-set="${setIdx}" aria-label="Repeticiones" /></td>
                       <td>
                         <button class="check-btn ${set.done ? 'done' : ''}" data-action="toggle-set" data-ex="${exIdx}" data-set="${setIdx}" aria-label="Marcar serie">
-                          ${set.done ? '✓' : ''}
+                          ${set.done ? ICONS.check : ''}
                         </button>
                       </td>
                       <td>
-                        <button class="btn btn-sm btn-ghost" data-action="remove-set" data-ex="${exIdx}" data-set="${setIdx}" aria-label="Quitar serie">−</button>
+                        <button class="btn btn-sm btn-icon btn-ghost" data-action="remove-set" data-ex="${exIdx}" data-set="${setIdx}" aria-label="Quitar serie">${ICONS.minus}</button>
                       </td>
                     </tr>`
                     )
                     .join('')}
                 </tbody>
               </table>
-              <div style="margin-top:8px;">
+              <div class="wk-ex-footer">
                 <button class="btn btn-sm" data-action="add-set" data-ex="${exIdx}">+ Añadir serie</button>
               </div>
-            </div>`;
+            </article>`;
             })
             .join('')}
         </div>
 
-        <div class="row" style="margin-top:14px;">
-          <select id="add-wk-ex-select" class="select" style="flex:1;">
+        <div class="action-row">
+          <select id="add-wk-ex-select" class="select btn-grow">
             ${renderExerciseOptions()}
           </select>
           <button class="btn" data-action="add-wk-ex">+ Ejercicio</button>
@@ -877,22 +912,22 @@ function renderStrengthTab() {
             <input id="rt-notes" class="input" value="${esc(rt.notes || '')}" placeholder="Objetivo o recordatorios" />
           </div>
         </div>
-        <div class="stack" style="margin-top:14px;">
+        <div class="stack section-gap">
           ${rt.exercises
             .map((item, idx) => {
               const ex = getExerciseById(item.exerciseId);
               return `
                 <div class="list-item">
-                  <div>
-                    <strong>${esc(ex?.name || item.exerciseId)}</strong>
+                  <div class="list-item-main">
+                    <strong class="list-item-title">${esc(ex?.name || item.exerciseId)}</strong>
                     <div class="card-sub mono">${item.targetSets} series × ${item.targetReps} reps · ${item.defaultWeightKg} kg</div>
                   </div>
-                  <button class="btn btn-sm btn-ghost" data-action="rt-remove-ex" data-idx="${idx}">✕</button>
+                  <button class="btn btn-sm btn-icon btn-ghost" data-action="rt-remove-ex" data-idx="${idx}" aria-label="Quitar ejercicio">${ICONS.close}</button>
                 </div>`;
             })
             .join('')}
         </div>
-        <div class="form-grid" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+        <div class="form-grid form-divider">
           <div class="field full">
             <label for="rt-add-ex">Añadir ejercicio</label>
             <select id="rt-add-ex" class="select">
@@ -901,22 +936,22 @@ function renderStrengthTab() {
           </div>
           <div class="field">
             <label for="rt-add-sets">Series</label>
-            <input id="rt-add-sets" class="input" type="number" min="1" value="3" />
+            <input id="rt-add-sets" class="input mono" type="number" inputmode="numeric" min="1" value="3" />
           </div>
           <div class="field">
             <label for="rt-add-reps">Reps objetivo</label>
-            <input id="rt-add-reps" class="input" type="number" min="1" value="10" />
+            <input id="rt-add-reps" class="input mono" type="number" inputmode="numeric" min="1" value="10" />
           </div>
           <div class="field">
             <label for="rt-add-kg">Peso inicial (kg)</label>
-            <input id="rt-add-kg" class="input" type="number" min="0" step="2.5" value="20" />
+            <input id="rt-add-kg" class="input mono" type="number" inputmode="decimal" min="0" step="2.5" value="20" />
           </div>
-          <div class="field" style="justify-content:flex-end;">
+          <div class="field field-end">
             <button class="btn" data-action="rt-add-ex-btn">+ Añadir a la rutina</button>
           </div>
         </div>
-        <div class="row" style="margin-top:16px;">
-          <button class="btn btn-strength" style="flex:1;" data-action="save-routine">Guardar rutina</button>
+        <div class="action-row">
+          <button class="btn btn-strength btn-grow" data-action="save-routine">Guardar rutina</button>
         </div>
       </section>
     `;
@@ -939,18 +974,18 @@ function renderStrengthTab() {
         ${state.routines
           .map(
             (rt) => `
-          <div class="list-item" style="align-items:flex-start;">
-            <div>
-              <strong>${esc(rt.name)}</strong>
-              <p class="card-sub">${esc(rt.notes || '')}</p>
-              <div class="card-sub" style="margin-top:4px;">
+          <div class="list-item list-item-top">
+            <div class="list-item-main">
+              <strong class="list-item-title">${esc(rt.name)}</strong>
+              ${rt.notes ? `<p class="card-sub">${esc(rt.notes)}</p>` : ''}
+              <div class="card-sub">
                 ${rt.exercises.map((e) => esc(getExerciseById(e.exerciseId)?.name || e.exerciseId)).join(' · ')}
               </div>
             </div>
-            <div class="row">
+            <div class="list-item-actions">
               <button class="btn btn-sm btn-strength" data-action="start-routine" data-id="${rt.id}">Entrenar</button>
               <button class="btn btn-sm" data-action="edit-routine" data-id="${rt.id}">Editar</button>
-              <button class="btn btn-sm btn-ghost" data-action="delete-routine" data-id="${rt.id}" aria-label="Borrar rutina">✕</button>
+              <button class="btn btn-sm btn-icon btn-ghost" data-action="delete-routine" data-id="${rt.id}" aria-label="Borrar rutina">${ICONS.close}</button>
             </div>
           </div>`
           )
@@ -992,7 +1027,7 @@ function renderRunningTab() {
         </div>
         <div class="field">
           <label for="run-dist">Distancia (km)</label>
-          <input id="run-dist" class="input mono" type="number" step="0.01" min="0.1" placeholder="Ej. 8.5" value="${esc(d.distanceKm)}" required />
+          <input id="run-dist" class="input mono" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="Ej. 8.5" value="${esc(d.distanceKm)}" required />
         </div>
         <div class="field">
           <label for="run-dur">Tiempo (MM:SS o H:MM:SS)</label>
@@ -1000,7 +1035,7 @@ function renderRunningTab() {
         </div>
         <div class="field">
           <label>Ritmo calculado</label>
-          <div id="run-pace-preview" class="input mono" style="color:var(--run);font-weight:800;">${pacePreview}</div>
+          <div id="run-pace-preview" class="input mono pace-readout">${pacePreview}</div>
         </div>
         <div class="field">
           <label for="run-feeling">Sensaciones (1–5)</label>
@@ -1014,7 +1049,7 @@ function renderRunningTab() {
         </div>
         <div class="field">
           <label for="run-ele">Desnivel positivo (m)</label>
-          <input id="run-ele" class="input mono" type="number" min="0" placeholder="Opcional" value="${esc(d.elevationGainM)}" />
+          <input id="run-ele" class="input mono" type="number" inputmode="numeric" min="0" placeholder="Opcional" value="${esc(d.elevationGainM)}" />
         </div>
         <div class="field full">
           <label for="run-notes">Notas</label>
@@ -1040,15 +1075,17 @@ function renderRunningTab() {
                   const typeObj = RUN_TYPES.find((t) => t.id === r.type) || RUN_TYPES[0];
                   return `
                     <div class="list-item">
-                      <div>
-                        <span class="badge badge-run">${typeObj.label}</span>
-                        <strong style="margin-left:8px;">${esc(r.title || typeObj.label)}</strong>
+                      <div class="list-item-main">
+                        <div class="list-item-head">
+                          <span class="badge badge-run">${typeObj.label}</span>
+                          <strong class="list-item-title">${esc(r.title || typeObj.label)}</strong>
+                        </div>
                         <div class="card-sub mono">
                           ${r.date} · ${r.distanceKm} km · ${formatDuration(r.durationSec)} · ${formatPace(calculatePaceSecondsPerKm(r.distanceKm, r.durationSec))}
                           ${r.elevationGainM ? ` · +${r.elevationGainM}m` : ''}
                         </div>
                       </div>
-                      <button class="btn btn-sm btn-ghost" data-action="delete-run" data-id="${r.id}" aria-label="Eliminar carrera">✕</button>
+                      <button class="btn btn-sm btn-icon btn-ghost" data-action="delete-run" data-id="${r.id}" aria-label="Eliminar carrera">${ICONS.close}</button>
                     </div>`;
                 })
                 .join('')
@@ -1089,6 +1126,7 @@ function renderExercisesTab() {
           <h2 class="card-title">Catálogo de Ejercicios</h2>
           <p class="card-sub">Vídeo en bucle continuo + cámara lenta + enlace técnico a YouTube</p>
         </div>
+        <span class="badge badge-neutral mono">${filtered.length}/${EXERCISES.length}</span>
       </div>
       <div class="stack">
         <input id="ex-search-input" class="input" type="search" placeholder="Buscar por ejercicio o músculo (ej. glúteos, sentadilla)..." value="${esc(ui.exSearch)}" />
@@ -1100,30 +1138,34 @@ function renderExercisesTab() {
       </div>
     </section>
 
-    <section class="exercise-grid">
-      ${filtered
-        .map((ex) => {
-          const customGif = state.customExerciseLinks?.[ex.id]?.customGifUrl;
-          return `
-            <article class="exercise-card">
-              <div class="demo-stage">
-                ${renderExerciseDemo(ex, customGif, 'loop')}
-              </div>
-              <div style="padding:14px;display:flex;flex-direction:column;gap:8px;flex:1;">
-                <div class="row">
-                  <span class="badge badge-strength">${ex.category}</span>
-                  <span class="card-sub">${ex.equipment}</span>
-                </div>
-                <strong>${esc(ex.name)}</strong>
-                <div class="card-sub">${ex.muscles.join(' · ')}</div>
-                <div class="row" style="margin-top:auto;padding-top:8px;">
-                  <button class="btn btn-sm" style="flex:1;" data-action="open-ex-modal" data-id="${ex.id}">Ver técnica y vídeo</button>
-                </div>
-              </div>
-            </article>`;
-        })
-        .join('')}
-    </section>
+    ${
+      filtered.length
+        ? `<section class="exercise-grid">
+            ${filtered
+              .map((ex) => {
+                const customGif = state.customExerciseLinks?.[ex.id]?.customGifUrl;
+                return `
+                  <article class="exercise-card">
+                    <div class="demo-stage">
+                      ${renderExerciseDemo(ex, customGif, 'loop')}
+                    </div>
+                    <div class="exercise-card-body">
+                      <div class="row">
+                        <span class="badge badge-strength">${ex.category}</span>
+                        <span class="card-sub">${ex.equipment}</span>
+                      </div>
+                      <strong class="exercise-card-title">${esc(ex.name)}</strong>
+                      <div class="card-sub">${ex.muscles.join(' · ')}</div>
+                      <div class="exercise-card-footer">
+                        <button class="btn btn-sm btn-grow" data-action="open-ex-modal" data-id="${ex.id}">Ver técnica y vídeo</button>
+                      </div>
+                    </div>
+                  </article>`;
+              })
+              .join('')}
+          </section>`
+        : `<section class="empty-state">No hay ejercicios que coincidan con «${esc(ui.exSearch || ui.exCategory)}». Prueba con otro filtro o búsqueda.</section>`
+    }
   `;
 }
 
@@ -1210,9 +1252,11 @@ function renderProgressTab() {
           .map(
             (pr) => `
           <div class="list-item">
-            <div>
-              <span class="badge badge-strength">Fuerza</span>
-              <strong style="margin-left:8px;">${esc(pr.exerciseName)}</strong>
+            <div class="list-item-main">
+              <div class="list-item-head">
+                <span class="badge badge-strength">Fuerza</span>
+                <strong class="list-item-title">${esc(pr.exerciseName)}</strong>
+              </div>
               <div class="card-sub">${pr.date}</div>
             </div>
             <strong class="mono">${pr.weightKg} kg × ${pr.reps}</strong>
@@ -1239,20 +1283,24 @@ function renderProgressTab() {
                 .map((entry) =>
                   entry.kind === 'running'
                     ? `<div class="list-item">
-                        <div>
-                          <span class="badge badge-run">Running</span>
-                          <strong style="margin-left:8px;">${esc(entry.item.title || 'Carrera')}</strong>
+                        <div class="list-item-main">
+                          <div class="list-item-head">
+                            <span class="badge badge-run">Running</span>
+                            <strong class="list-item-title">${esc(entry.item.title || 'Carrera')}</strong>
+                          </div>
                           <div class="card-sub mono">${entry.date} · ${entry.item.distanceKm} km · ${formatPace(calculatePaceSecondsPerKm(entry.item.distanceKm, entry.item.durationSec))}</div>
                         </div>
-                        <button class="btn btn-sm btn-ghost" data-action="delete-run" data-id="${entry.item.id}">✕</button>
+                        <button class="btn btn-sm btn-icon btn-ghost" data-action="delete-run" data-id="${entry.item.id}" aria-label="Eliminar carrera">${ICONS.close}</button>
                       </div>`
                     : `<div class="list-item">
-                        <div>
-                          <span class="badge badge-strength">Fuerza</span>
-                          <strong style="margin-left:8px;">${esc(entry.item.title)}</strong>
+                        <div class="list-item-main">
+                          <div class="list-item-head">
+                            <span class="badge badge-strength">Fuerza</span>
+                            <strong class="list-item-title">${esc(entry.item.title)}</strong>
+                          </div>
                           <div class="card-sub mono">${entry.date} · ${calculateSessionVolumeKg(entry.item).toLocaleString('es-ES')} kg</div>
                         </div>
-                        <button class="btn btn-sm btn-ghost" data-action="delete-strength" data-id="${entry.item.id}">✕</button>
+                        <button class="btn btn-sm btn-icon btn-ghost" data-action="delete-strength" data-id="${entry.item.id}" aria-label="Eliminar sesión">${ICONS.close}</button>
                       </div>`
                 )
                 .join('')
@@ -1269,8 +1317,8 @@ function renderProgressTab() {
         </div>
       </div>
       <div class="row">
-        <button class="btn" style="flex:1;" data-action="export-json">Exportar JSON</button>
-        <label class="btn" style="flex:1;" for="import-json-input">
+        <button class="btn btn-grow" data-action="export-json">Exportar JSON</button>
+        <label class="btn btn-grow" for="import-json-input">
           Importar JSON
           <input id="import-json-input" type="file" accept=".json,application/json" hidden />
         </label>
@@ -1298,19 +1346,19 @@ function renderExerciseModal() {
           <button class="btn btn-sm" data-action="close-modal">Cerrar</button>
         </div>
 
-        <div class="demo-stage" style="border-radius:12px;margin-bottom:10px;">
+        <div class="demo-stage demo-stage-modal">
           ${renderExerciseDemo(ex, custom.customGifUrl || '', ui.demoFrameMode, true)}
         </div>
 
         ${
           !custom.customGifUrl || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(custom.customGifUrl)
-            ? `<div class="row" style="margin-bottom:14px;">
-                <button class="btn btn-sm ${ui.demoFrameMode === 'loop' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="loop">▶ Vídeo bucle</button>
-                <button class="btn btn-sm ${ui.demoFrameMode === 'slow' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="slow">0.5× Lento</button>
+            ? `<div class="demo-controls">
+                <button class="btn btn-sm btn-grow ${ui.demoFrameMode === 'loop' ? 'btn-strength' : ''}" data-action="set-demo-mode" data-mode="loop">${ICONS.play} Vídeo bucle</button>
+                <button class="btn btn-sm btn-grow ${ui.demoFrameMode === 'slow' ? 'btn-strength' : ''}" data-action="set-demo-mode" data-mode="slow">0.5× Lento</button>
                 ${
                   !custom.customGifUrl
-                    ? `<button class="btn btn-sm ${ui.demoFrameMode === 'start' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="start">Fase 1</button>
-                       <button class="btn btn-sm ${ui.demoFrameMode === 'end' ? 'btn-strength' : ''}" style="flex:1;" data-action="set-demo-mode" data-mode="end">Fase 2</button>`
+                    ? `<button class="btn btn-sm btn-grow ${ui.demoFrameMode === 'start' ? 'btn-strength' : ''}" data-action="set-demo-mode" data-mode="start">Fase 1</button>
+                       <button class="btn btn-sm btn-grow ${ui.demoFrameMode === 'end' ? 'btn-strength' : ''}" data-action="set-demo-mode" data-mode="end">Fase 2</button>`
                     : ''
                 }
               </div>`
@@ -1319,9 +1367,9 @@ function renderExerciseModal() {
 
         <div class="stack">
           <div>
-            <strong style="font-size:0.88rem;">Claves de ejecución</strong>
-            <ul style="margin:6px 0 0;padding-left:18px;font-size:0.88rem;color:var(--text-muted);">
-              ${ex.cues.map((c) => `<li style="margin-bottom:4px;">${esc(c)}</li>`).join('')}
+            <strong class="cues-title">Claves de ejecución</strong>
+            <ul class="cues-list">
+              ${ex.cues.map((c) => `<li>${esc(c)}</li>`).join('')}
             </ul>
           </div>
 
@@ -1334,28 +1382,31 @@ function renderExerciseModal() {
           }
 
           <div class="row">
-            <a class="btn btn-run" style="flex:1;text-decoration:none;" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">
-              Abrir en YouTube ↗
+            <a class="btn btn-run btn-grow" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">
+              Abrir en YouTube ${ICONS.external}
             </a>
             <button class="btn" data-action="copy-yt-url" data-url="${esc(ytUrl)}">
               Copiar enlace
             </button>
           </div>
-          <p class="card-sub" style="margin-top:-4px;">
+          <p class="modal-note">
             En la vista previa integrada el navegador puede bloquear pestañas externas; usa <strong>Copiar enlace</strong> o pega abajo una URL directa de YouTube para ver el vídeo incrustado aquí.
           </p>
 
-          <div style="padding-top:10px;border-top:1px solid var(--border);" class="stack">
-            <div class="field">
-              <label for="custom-yt-input">Enlace personalizado de YouTube (se incrusta aquí si es un vídeo)</label>
-              <input id="custom-yt-input" class="input" type="url" placeholder="https://www.youtube.com/watch?v=..." value="${esc(custom.youtubeUrl || '')}" />
+          <details class="custom-media-box">
+            <summary>Personalizar vídeo o enlace de YouTube</summary>
+            <div class="stack">
+              <div class="field">
+                <label for="custom-yt-input">Enlace personalizado de YouTube (se incrusta aquí si es un vídeo)</label>
+                <input id="custom-yt-input" class="input" type="url" placeholder="https://www.youtube.com/watch?v=..." value="${esc(custom.youtubeUrl || '')}" />
+              </div>
+              <div class="field">
+                <label for="custom-gif-input">URL de vídeo en bucle (.mp4 / .webm) o GIF personalizado (opcional)</label>
+                <input id="custom-gif-input" class="input" type="url" placeholder="https://.../ejercicio.mp4" value="${esc(custom.customGifUrl || '')}" />
+              </div>
+              <button class="btn btn-sm" data-action="save-custom-media" data-id="${ex.id}">Guardar enlaces personalizados</button>
             </div>
-            <div class="field">
-              <label for="custom-gif-input">URL de vídeo en bucle (.mp4 / .webm) o GIF personalizado (opcional)</label>
-              <input id="custom-gif-input" class="input" type="url" placeholder="https://.../ejercicio.mp4" value="${esc(custom.customGifUrl || '')}" />
-            </div>
-            <button class="btn btn-sm" data-action="save-custom-media" data-id="${ex.id}">Guardar enlaces personalizados</button>
-          </div>
+          </details>
         </div>
       </div>
     </div>
@@ -1385,7 +1436,7 @@ function renderPlanModal() {
           </div>
           <div class="field full">
             <label for="plan-km">Distancia objetivo en km (solo running, opcional)</label>
-            <input id="plan-km" class="input mono" type="number" step="0.5" min="0" placeholder="Ej. 8" />
+            <input id="plan-km" class="input mono" type="number" inputmode="decimal" step="0.5" min="0" placeholder="Ej. 8" />
           </div>
           <div class="field full">
             <button type="submit" class="btn btn-strength">Añadir al calendario</button>
@@ -1479,7 +1530,7 @@ function render() {
         </div>
         <div class="topbar-actions">
           <button class="icon-btn" data-action="toggle-theme" aria-label="Cambiar tema">
-            ${state.theme === 'dark' ? '☀ Claro' : '☾ Oscuro'}
+            ${state.theme === 'dark' ? `${ICONS.sun} Claro` : `${ICONS.moon} Oscuro`}
           </button>
         </div>
       </header>
@@ -1497,7 +1548,7 @@ function render() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 5.2L20 8l-4 4 .9 5.6L12 15l-4.9 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
           Coach
         </button>
-        <button class="nav-item ${ui.tab === 'strength' ? 'active' : ''}" data-action="nav" data-tab="strength">
+        <button class="nav-item ${ui.tab === 'strength' ? 'active' : ''} ${ui.activeWorkout ? 'has-live' : ''}" data-action="nav" data-tab="strength">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
           Fuerza
         </button>
